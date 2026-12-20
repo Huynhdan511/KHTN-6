@@ -117,6 +117,15 @@ window.KHTN = {
          file: "sims/duong-dan-thu-muc-bai/Tenfile.html",
          mota: "Mô tả ngắn một dòng."
        },
+       {
+         id: "racer-khtn6",
+         chuong: "ONTAP",
+         baiId: "ontap",
+         ten: "Racer KHTN 6",
+         type: "thi-nghiem",
+         file: "sims/ONTAP/vat-li-racer-khtn6-game.html",
+         mota: "Ôn tập HK1 thông qua trò chơi."
+       },
   */
   sims: [
   ]
