@@ -1,0 +1,2 @@
+Thư mục giữ chỗ cho: Bài 50. Năng lượng tái tạo
+Sau khi tải file mô phỏng .html vào thư mục này, bạn có thể xoá file _trong.txt.

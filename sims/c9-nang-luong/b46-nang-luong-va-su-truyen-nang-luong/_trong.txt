@@ -1,0 +1,2 @@
+Thư mục giữ chỗ cho: Bài 46. Năng lượng và sự truyền năng lượng
+Sau khi tải file mô phỏng .html vào thư mục này, bạn có thể xoá file _trong.txt.

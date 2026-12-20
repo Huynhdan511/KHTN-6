@@ -1,0 +1,2 @@
+Thư mục giữ chỗ cho: Bài 44. Lực ma sát
+Sau khi tải file mô phỏng .html vào thư mục này, bạn có thể xoá file _trong.txt.
