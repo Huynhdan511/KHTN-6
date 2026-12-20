@@ -10,7 +10,11 @@ window.KHTN = {
   siteTitle: "Phòng thí nghiệm ảo KHTN 6",
 
   chapters: [
-    { id: "c1", ten: "Chương I. Mở đầu về Khoa học tự nhiên", icon: "🔬", mau: "#e4572e",
+    { id: "ontap", ten: "ONTAP", icon: "🔬", mau: "#e4572e",
+      bai: [
+        { id: "hk1", ten: "Ôn tập học kì 1" }
+      ] },
+     { id: "c1", ten: "Chương I. Mở đầu về Khoa học tự nhiên", icon: "🔬", mau: "#e4572e",
       bai: [
         { id: "b1", ten: "Bài 1. Giới thiệu về Khoa học tự nhiên" },
         { id: "b2", ten: "Bài 2. An toàn trong phòng thực hành" },
