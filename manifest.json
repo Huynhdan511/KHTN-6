@@ -1,0 +1,14 @@
+{
+  "name": "Phòng thí nghiệm ảo KHTN 6",
+  "short_name": "KHTN 6",
+  "description": "Mô phỏng thí nghiệm và trò chơi tương tác ôn tập KHTN 6",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#083733",
+  "theme_color": "#083733",
+  "lang": "vi",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
