@@ -10,10 +10,8 @@ window.KHTN = {
   siteTitle: "Phòng thí nghiệm ảo KHTN 6",
 
   chapters: [
-    { id: "ontap", ten: "ONTAP", icon: "🔬", mau: "#e4572e",
-      bai: [
-        { id: "hk1", ten: "Ôn tập học kì 1" }
-      ] },
+    { id: "ontap", ten: "Ôn tập học kì 1", icon: "🔬", mau: "#e4572e"},
+     
      { id: "c1", ten: "Chương I. Mở đầu về Khoa học tự nhiên", icon: "🔬", mau: "#e4572e",
       bai: [
         { id: "b1", ten: "Bài 1. Giới thiệu về Khoa học tự nhiên" },
@@ -110,27 +108,15 @@ window.KHTN = {
       ] }
   ],
 
-  /* type: "thi-nghiem" hoặc "tro-choi"
-     Mẫu một khối (copy, dán vào trong mảng sims, sửa lại; mỗi khối kết thúc bằng dấu phẩy):
-       {
-         id: "ten-khong-dau",
-         chuong: "c8",
-         baiId: "b42",
-         ten: "Tên mô phỏng",
-         type: "thi-nghiem",
-         file: "sims/duong-dan-thu-muc-bai/Tenfile.html",
-         mota: "Mô tả ngắn một dòng."
-       },
+  /* type: "thi-nghiem" hoặc "tro-choi" */
+   sims: [
        {
          id: "racer-khtn6",
-         chuong: "ONTAP",
-         baiId: "ontap",
+         chuong: "ontap",
          ten: "Racer KHTN 6",
-         type: "thi-nghiem",
-         file: "sims/ONTAP/vat-li-racer-khtn6-game.html",
-         mota: "Ôn tập HK1 thông qua trò chơi."
-       },
-  */
-  sims: [
+         type: "tro-choi",
+         file: "sims/ontap/vat-li-racer-khtn6-game.html",
+         mota: "Trò chơi tương tác ôn tập kiến thức trọng tâm học kì 1."
+       }
   ]
 };
