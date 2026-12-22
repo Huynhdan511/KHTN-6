@@ -1,4 +1,5 @@
 <title>Hành trình Vật lí 6</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="claude:search" content="Trò chơi chạy và nhảy kiểu Mario cho học sinh lớp 6 ôn tập Vật lí cuối học kì I (KHTN 6). Hai level liên tiếp, mỗi level 10 khối dấu hỏi chứa câu trắc nghiệm về phép đo, lực, lực tiếp xúc, lực không tiếp xúc và biểu diễn lực; phá đảo level 1 sẽ sang level 2 với câu hỏi vận dụng khó hơn. Có nút tạm dừng, restart, về menu. Có nhạc nền 8-bit, chơi bằng bàn phím hoặc nút cảm ứng.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -85,6 +86,38 @@ ul.how li{margin:2px 0}
 .kbd{text-align:center;color:var(--muted);font-size:.88rem;margin:0}
 kbd{font-family:inherit;font-weight:800;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 6px;background:var(--panel)}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
+
+/* ---- Toàn màn hình & màn hình ngang ---- */
+.game{display:flex;flex-direction:column;gap:12px}
+.iconbtn{display:inline-flex;align-items:center;justify-content:center}
+.iconbtn .ic{width:18px;height:18px;margin-right:6px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.iconbtn .ic.solid{fill:currentColor;stroke:none}
+.iconbtn[aria-pressed="true"]{opacity:.6}
+.hint{display:none;text-align:center;color:var(--muted);font-size:.88rem;margin:0}
+@media (orientation:portrait) and (pointer:coarse){.hint{display:block}}
+body.immersive{overflow:hidden}
+.game.fs,.game.compact{position:fixed;inset:0;z-index:100;background:#0b1226;align-items:center;justify-content:center;gap:0}
+.game.fs .stage,.game.compact .stage{width:min(100vw,calc(100vh * 16 / 9));width:min(100vw,calc(100dvh * 16 / 9));max-height:100%;border:0;border-radius:0}
+.game.fs .ctrl,.game.compact .ctrl{position:absolute;top:max(6px,env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:8;gap:6px;flex-wrap:nowrap}
+.game.fs .iconbtn,.game.compact .iconbtn{width:38px;height:38px;min-height:0;padding:0;border-radius:10px;background:rgba(255,255,255,.85);color:#14213d;border:1px solid rgba(20,33,61,.3)}
+.game.fs .iconbtn .ic,.game.compact .iconbtn .ic{margin:0}
+.game.fs .iconbtn .tx,.game.compact .iconbtn .tx{display:none}
+.game.fs .pad,.game.compact .pad{position:absolute;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));width:auto;margin:0;z-index:7;pointer-events:none}
+.game.fs .pad button,.game.compact .pad button{pointer-events:auto;background:rgba(255,255,255,.55);border-color:rgba(20,33,61,.55);color:#14213d;width:76px;height:66px}
+.game.fs .pad .jump,.game.compact .pad .jump{width:124px}
+.game.fs .pad button:active,.game.fs .pad button.on,.game.compact .pad button:active,.game.compact .pad button.on{background:var(--accent);color:var(--accent-fg)}
+.game.compact .pad button{width:64px;height:56px}
+.game.compact .pad .jump{width:104px}
+.game.compact .card{padding:12px 16px}
+.game.compact .card h2{font-size:1.2rem}
+.game.compact ul.how{font-size:.8rem}
+.game.compact .btn{min-height:38px;padding:7px 14px;font-size:.95rem}
+.game.compact .qcard{padding:12px 14px}
+.game.compact .qtext{font-size:1rem;margin-bottom:8px}
+.game.compact .opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.game.compact .opt{min-height:40px;padding:6px 8px;font-size:.88rem}
+.game.compact .fb{font-size:.85rem;padding:6px 8px;margin-top:8px}
+.game.compact .review{max-height:30vh}
 </style>
 
 <div class="wrap">
@@ -93,16 +126,16 @@ kbd{font-family:inherit;font-weight:800;border:1px solid var(--line);border-bott
       <h1>Hành trình Vật lí 6</h1>
       <p>Ôn tập cuối học kì I · KHTN 6 · Vật lí</p>
     </div>
-    <div class="tools">
-      <button class="iconbtn" id="musicBtn" type="button" aria-pressed="false">Nhạc</button>
-      <button class="iconbtn" id="sfxBtn" type="button" aria-pressed="false">Hiệu ứng</button>
-    </div>
   </header>
 
+  <div class="game" id="game">
   <div class="ctrl" role="toolbar" aria-label="Điều khiển trò chơi">
-    <button class="iconbtn" id="pauseBtn" type="button" disabled>Tạm dừng</button>
-    <button class="iconbtn" id="restartBtn" type="button" disabled>Restart</button>
-    <button class="iconbtn" id="toMenuBtn" type="button" disabled>Về menu</button>
+    <button class="iconbtn" id="pauseBtn" type="button" title="Tạm dừng (P)" disabled><svg class="ic solid" id="icPause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="ic solid" id="icPlay" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M8 5v14l11-7z"/></svg><span class="tx" id="txPause">Tạm dừng</span></button>
+    <button class="iconbtn" id="restartBtn" type="button" title="Chơi lại từ Level 1" aria-label="Restart, chơi lại từ Level 1" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg><span class="tx">Restart</span></button>
+    <button class="iconbtn" id="toMenuBtn" type="button" title="Về menu" aria-label="Về menu" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span class="tx">Về menu</span></button>
+    <button class="iconbtn" id="musicBtn" type="button" title="Bật/tắt nhạc" aria-label="Nhạc" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span class="tx">Nhạc</span></button>
+    <button class="iconbtn" id="sfxBtn" type="button" title="Bật/tắt hiệu ứng âm thanh" aria-label="Hiệu ứng" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg><span class="tx">Hiệu ứng</span></button>
+    <button class="iconbtn" id="fsBtn" type="button" title="Toàn màn hình" aria-label="Toàn màn hình"><svg class="ic" id="icExp" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="ic" id="icShr" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="tx" id="txFs">Toàn màn hình</span></button>
   </div>
 
   <div class="stage" id="stage">
@@ -138,7 +171,7 @@ kbd{font-family:inherit;font-weight:800;border:1px solid var(--line);border-bott
         <p class="muted">Trò chơi đang dừng. Nhạc cũng tạm tắt.</p>
         <div class="row">
           <button class="btn" id="resumeBtn" type="button">Tiếp tục</button>
-          <button class="btn alt" id="pRestartBtn" type="button">Restart level</button>
+          <button class="btn alt" id="pRestartBtn" type="button">Restart (về Level 1)</button>
           <button class="btn alt" id="pMenuBtn" type="button">Về menu</button>
         </div>
       </div>
@@ -150,10 +183,11 @@ kbd{font-family:inherit;font-weight:800;border:1px solid var(--line);border-bott
     <div class="grp"><button type="button" data-k="left" aria-label="Sang trái">◀</button><button type="button" data-k="right" aria-label="Sang phải">▶</button></div>
     <button type="button" class="jump" data-k="jump" aria-label="Nhảy">Nhảy</button>
   </div>
+  <div id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="qtext"></div>
+  </div>
+  <p class="hint">Xoay ngang điện thoại hoặc bấm "Toàn màn hình" để chơi rộng hơn.</p>
   <p class="kbd">Di chuyển <kbd>←</kbd> <kbd>→</kbd> hoặc <kbd>A</kbd> <kbd>D</kbd> · Nhảy <kbd>Space</kbd> hoặc <kbd>↑</kbd> · Trả lời bằng chuột hoặc phím <kbd>1</kbd>–<kbd>4</kbd></p>
 </div>
-
-<div id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="qtext"></div>
 
 <script>
 (() => {
@@ -492,7 +526,7 @@ function resumeGame(){
 function togglePause(){state==='paused'?resumeGame():pauseGame();}
 function restartLevel(){
   if(state!=='play'&&state!=='paused')return;
-  score=scoreAtStart;startLevel(levelIdx,true);
+  startLevel(0,false);
 }
 function goMenu(){
   clearInterval(transTimer);transTimer=null;
@@ -512,7 +546,7 @@ function syncCtrl(){
   const inGame=state==='play'||state==='paused';
   const k=state;if(k===ctrlKey)return;ctrlKey=k;
   $('pauseBtn').disabled=!inGame;$('restartBtn').disabled=!inGame;$('toMenuBtn').disabled=!inGame;
-  $('pauseBtn').textContent=state==='paused'?'Tiếp tục':'Tạm dừng';
+  const ps=state==='paused';$('icPause').hidden=ps;$('icPlay').hidden=!ps;$('txPause').textContent=ps?'Tiếp tục':'Tạm dừng';
 }
 
 function liveStats(){
@@ -749,6 +783,46 @@ function resize(){
 window.addEventListener('resize',resize);resize();
 buildLevel(0);resetLevel();
 
+/* ---------- Toàn màn hình & bố cục ngang ---------- */
+const game=$('game');
+let pseudoFs=false, wantFs=false;
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement||null;
+const mqCompact=window.matchMedia('(orientation:landscape) and (max-height:520px)');
+function applyLayout(){
+  const fs=!!fsEl()||pseudoFs;
+  game.classList.toggle('fs',fs);
+  game.classList.toggle('compact',mqCompact.matches);
+  document.body.classList.toggle('immersive',fs||mqCompact.matches);
+  $('icExp').hidden=fs;$('icShr').hidden=!fs;
+  $('txFs').textContent=fs?'Thu nhỏ':'Toàn màn hình';
+  $('fsBtn').title=fs?'Thoát toàn màn hình':'Toàn màn hình';
+  resize();
+}
+function enterFs(){
+  wantFs=true;
+  const rq=game.requestFullscreen||game.webkitRequestFullscreen;
+  const fallback=()=>{if(wantFs&&!fsEl()){pseudoFs=true;applyLayout();}};
+  if(!rq){fallback();return;}
+  try{
+    const r=rq.call(game);
+    if(r&&r.then){r.then(()=>{try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(e){}}).catch(fallback);}
+    else setTimeout(fallback,500);
+  }catch(e){fallback();}
+}
+function exitFs(){
+  wantFs=false;pseudoFs=false;
+  try{if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document);}catch(e){}
+  try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();}catch(e){}
+  applyLayout();
+}
+$('fsBtn').addEventListener('click',e=>{(fsEl()||pseudoFs)?exitFs():enterFs();e.currentTarget.blur();});
+document.addEventListener('fullscreenchange',applyLayout);
+document.addEventListener('webkitfullscreenchange',applyLayout);
+if(mqCompact.addEventListener)mqCompact.addEventListener('change',applyLayout);else if(mqCompact.addListener)mqCompact.addListener(applyLayout);
+window.addEventListener('orientationchange',()=>setTimeout(applyLayout,200));
+if(window.ResizeObserver)new ResizeObserver(()=>resize()).observe(stage);
+applyLayout();
+
 let last=performance.now(),acc=0;
 function frame(t){
   requestAnimationFrame(frame);
@@ -761,7 +835,7 @@ function frame(t){
   render();
 }
 requestAnimationFrame(frame);
-window.__g={pauseGame,resumeGame,restartLevel,goMenu,get done(){return done;},get state(){return state;},get p(){return p;},get blocks(){return blocks;},get L(){return L;},answer,startLevel,openQuestion,closeQuestion,
+window.__g={applyLayout,enterFs,exitFs,get fs(){return game.className;},pauseGame,resumeGame,restartLevel,goMenu,get done(){return done;},get state(){return state;},get p(){return p;},get blocks(){return blocks;},get L(){return L;},answer,startLevel,openQuestion,closeQuestion,
   get answered(){return answered;},get hearts(){return hearts;},get score(){return score;},music,get leadMap(){return leadMap;}};
 })();
 </script>
