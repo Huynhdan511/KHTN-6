@@ -12,6 +12,6 @@ window.KHTN_CONFIG = {
   // "URL ứng dụng web" của Google Apps Script nhận phiếu đánh giá.
   // Dạng: https://script.google.com/macros/s/xxxxxxxx/exec
   // Để trống "" thì chưa gửi được đánh giá.
-  ratingUrl: ""
+  ratingUrl: "https://script.google.com/macros/s/AKfycbze--fyGJrG3AghjVTtZDWFgHfMbsbYt4uRCNSKsZSpZppuulJvy4sNpUCLteUumGGmqA/exec"
 
 };
