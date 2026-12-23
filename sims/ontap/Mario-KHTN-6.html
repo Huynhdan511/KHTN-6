@@ -34,7 +34,7 @@ header p{margin:2px 0 0;color:var(--muted);font-size:.85rem}
 .iconbtn[aria-pressed="true"]{background:transparent;color:var(--muted);text-decoration:line-through}
 .iconbtn:focus-visible,.btn:focus-visible,.opt:focus-visible,.pad button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
-.stage{position:relative;aspect-ratio:16/9;width:min(100%,max(320px,calc((100svh - 210px) * 16 / 9)));margin:0 auto;border-radius:14px;overflow:hidden;background:#9bd6ff;border:2px solid var(--fg);touch-action:none;user-select:none;-webkit-user-select:none}
+.stage{position:relative;aspect-ratio:16/9;width:min(100%,max(320px,calc((100svh - 210px) * 16 / 9)));margin:0 auto;border-radius:14px;overflow:hidden;background:#9bd6ff;border:2px solid var(--fg);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 canvas{display:block;width:100%;height:100%}
 .hud{position:absolute;left:10px;right:10px;top:8px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none;color:#fff;font-weight:800;text-shadow:0 1px 0 rgba(10,25,60,.75),0 0 6px rgba(10,25,60,.5);font-size:clamp(.75rem,2.4vw,1.05rem)}
 .hearts{display:flex;gap:2px;font-size:1.25em;line-height:1}
@@ -61,7 +61,7 @@ ul.how li{margin:2px 0}
 .stars{font-size:1.8rem;letter-spacing:4px;color:var(--accent)}
 .review{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow:auto}
 .review li{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.9rem}
-.review b{color:var(--bad)}
+.review .ra b{color:var(--fg)}
 
 #modal{position:fixed;inset:0;z-index:50;background:rgba(10,18,44,.72);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
 .qcard{background:var(--panel);color:var(--fg);border-radius:16px;padding:18px 20px;width:100%;max-width:660px;box-shadow:0 14px 50px rgba(0,0,0,.45);margin:auto}
@@ -117,7 +117,50 @@ body.immersive{overflow:hidden}
 .game.compact .opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .game.compact .opt{min-height:40px;padding:6px 8px;font-size:.88rem}
 .game.compact .fb{font-size:.85rem;padding:6px 8px;margin-top:8px}
-.game.compact .review{max-height:30vh}
+
+/* ---- Màn kết thúc: danh sách đầy đủ ---- */
+#endScreen .card{display:flex;flex-direction:column;max-width:780px;max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px)}
+#endScreen .card>*{flex:none}
+#endScreen .card>.review{flex:1 1 auto;min-height:0;overflow:auto;max-height:none;-webkit-overflow-scrolling:touch}
+.endhead{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
+.endhead h2{margin:0}
+.endhead .stars{font-size:1.5rem;letter-spacing:3px}
+.sum{margin:6px 0 0}
+.review li.lvh{border:0;padding:8px 0 0;font-weight:800;font-family:var(--font-display);font-size:1rem}
+.review li.lvh summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
+.review.inner{max-height:none;overflow:visible;margin-top:6px}
+.ri .rh{font-weight:800;font-size:.8rem;color:var(--muted);margin-bottom:2px}
+.ri .rq{font-weight:700}
+.ri .ra{margin-top:2px}
+.ri .re{font-size:.85rem;margin-top:2px}
+.badge{display:inline-block;border-radius:6px;padding:0 8px;margin-right:6px;font-size:.75rem;font-weight:800;color:var(--accent-fg)}
+.badge.ok{background:var(--ok)}.badge.bad{background:var(--bad)}.badge.skip{background:var(--muted)}
+.game.compact #endScreen .card{padding:10px 14px;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto minmax(0,1fr);column-gap:12px;row-gap:4px;align-items:center;height:calc(100vh - 20px);height:calc(100dvh - 20px);max-height:none}
+.game.compact #endScreen .endhead{grid-column:1;grid-row:1}
+.game.compact #endScreen .card>.row{grid-column:2;grid-row:1;margin:0}
+.game.compact #endScreen .card>.row .btn{min-height:36px;padding:6px 12px;font-size:.9rem}
+.game.compact #endScreen .sum{grid-column:1/-1;grid-row:2;margin:0;font-size:.9rem}
+.game.compact #endScreen .lbl{display:none}
+.game.compact #endScreen .card>.review{grid-column:1/-1;grid-row:3;align-self:stretch}
+.game.compact #endScreen .endhead .stars{font-size:1.2rem}
+.game.compact .review li{padding:6px 8px;font-size:.85rem}
+
+/* ---- Cảm ứng ---- */
+html,body{overscroll-behavior:none}
+.game{-webkit-tap-highlight-color:transparent}
+canvas,.pad,.ctrl{touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.screen,#modal{touch-action:pan-y}
+@media (pointer:coarse){.kbd-only{display:none}}
+.game.fs:not(.playing) .pad,.game.compact:not(.playing) .pad{visibility:hidden}
+.pad .grp{gap:18px;touch-action:none}
+.pad .grp button{pointer-events:none}
+.pad .jump{border-radius:999px}
+.game.fs .iconbtn,.game.compact .iconbtn{width:40px;height:40px}
+.game.fs .ctrl,.game.compact .ctrl{gap:8px}
+.game.fs .pad button,.game.compact .pad button{width:clamp(56px,18vh,84px);height:clamp(50px,16vh,74px);border-radius:18px}
+.game.fs .pad .jump,.game.compact .pad .jump{width:clamp(92px,30vh,140px);height:clamp(60px,21vh,92px);border-radius:999px}
+.game.fs .pad .grp button.on,.game.compact .pad .grp button.on{background:var(--accent);color:var(--accent-fg)}
+.pad .grp button.on{background:var(--accent);color:var(--accent-fg)}
 </style>
 
 <div class="wrap">
@@ -158,7 +201,7 @@ body.immersive{overflow:hidden}
           <li>Nhảy lên đầu "Lực cản" để diệt. Chạm vào bên hông hoặc rơi xuống hố sẽ mất tim. Bạn có 5 tim.</li>
           <li>Phải mở đủ 10 khối <b>?</b> thì cờ đích mới mở.</li>
           <li>Phá đảo Level 1 để sang Level 2 với câu hỏi vận dụng khó hơn.</li>
-          <li>Phím <b>P</b> hoặc <b>Esc</b> để tạm dừng.</li>
+          <li class="kbd-only">Phím <b>P</b> hoặc <b>Esc</b> để tạm dừng.</li>
         </ul>
         <div class="row">
           <button class="btn" id="startBtn" type="button">Bắt đầu</button>
@@ -173,6 +216,16 @@ body.immersive{overflow:hidden}
           <button class="btn" id="resumeBtn" type="button">Tiếp tục</button>
           <button class="btn alt" id="pRestartBtn" type="button">Restart (về Level 1)</button>
           <button class="btn alt" id="pMenuBtn" type="button">Về menu</button>
+        </div>
+      </div>
+    </div>
+    <div class="screen" id="confirmScreen" hidden>
+      <div class="card">
+        <h2 id="cfTitle">Xác nhận</h2>
+        <p class="muted" id="cfText"></p>
+        <div class="row">
+          <button class="btn" id="cfYes" type="button">Đồng ý</button>
+          <button class="btn alt" id="cfNo" type="button">Hủy</button>
         </div>
       </div>
     </div>
@@ -345,6 +398,7 @@ function ctxEnsure(){
   return actx;
 }
 function sfx(kind){
+  if(kind==='hurt'||kind==='bad'){try{if(navigator.vibrate)navigator.vibrate(60);}catch(e){}}
   if(!sfxOn)return;
   try{
     ctxEnsure();
@@ -454,7 +508,21 @@ window.addEventListener('keydown',e=>{
 });
 window.addEventListener('keyup',e=>{const k=keyMap[e.key];if(k)setKey(k,false);});
 window.addEventListener('blur',()=>{keys.left=keys.right=keys.jump=false;});
-document.querySelectorAll('#pad button').forEach(btn=>{
+(function(){
+  const grp=document.querySelector('#pad .grp');
+  const lb=grp.children[0], rb=grp.children[1];
+  const setDir=e=>{
+    const r=grp.getBoundingClientRect();
+    const left=(e.clientX-r.left)<r.width/2;
+    setKey('left',left);setKey('right',!left);
+    lb.classList.toggle('on',left);rb.classList.toggle('on',!left);
+  };
+  const rel=()=>{setKey('left',false);setKey('right',false);lb.classList.remove('on');rb.classList.remove('on');};
+  grp.addEventListener('pointerdown',e=>{e.preventDefault();try{grp.setPointerCapture(e.pointerId);}catch(_){}setDir(e);});
+  grp.addEventListener('pointermove',e=>{if(grp.hasPointerCapture&&grp.hasPointerCapture(e.pointerId))setDir(e);});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(t=>grp.addEventListener(t,rel));
+})();
+document.querySelectorAll('#pad .jump').forEach(btn=>{
   const k=btn.dataset.k;
   const down=e=>{e.preventDefault();btn.setPointerCapture&&btn.setPointerCapture(e.pointerId);btn.classList.add('on');setKey(k,true);};
   const up=e=>{e.preventDefault();btn.classList.remove('on');setKey(k,false);};
@@ -507,7 +575,7 @@ const starsHtml=n=>`<div class="stars" aria-label="${n} sao">${'★'.repeat(n)}<
 
 function startLevel(i,carry){
   clearInterval(transTimer);transTimer=null;
-  startScreen.hidden=true;endScreen.hidden=true;pauseScreen.hidden=true;modal.hidden=true;
+  startScreen.hidden=true;endScreen.hidden=true;pauseScreen.hidden=true;$('confirmScreen').hidden=true;confirmCb=null;modal.hidden=true;
   buildLevel(i);
   score=carry?score:0;scoreAtStart=score;
   if(done.length>i)done.length=i;
@@ -521,8 +589,18 @@ function pauseGame(){
 }
 function resumeGame(){
   if(state!=='paused')return;
-  pauseScreen.hidden=true;state='play';musicStart(true);
+  pauseScreen.hidden=true;$('confirmScreen').hidden=true;confirmCb=null;state='play';musicStart(true);
 }
+let confirmCb=null;
+function askConfirm(title,text,yes){
+  if(state==='play')pauseGame();
+  if(state!=='paused')return;
+  pauseScreen.hidden=true;
+  $('cfTitle').textContent=title;$('cfText').textContent=text;
+  confirmCb=yes;$('confirmScreen').hidden=false;
+}
+$('cfYes').addEventListener('click',e=>{e.currentTarget.blur();$('confirmScreen').hidden=true;const cb=confirmCb;confirmCb=null;if(cb)cb();});
+$('cfNo').addEventListener('click',e=>{e.currentTarget.blur();$('confirmScreen').hidden=true;confirmCb=null;pauseScreen.hidden=false;});
 function togglePause(){state==='paused'?resumeGame():pauseGame();}
 function restartLevel(){
   if(state!=='play'&&state!=='paused')return;
@@ -530,14 +608,14 @@ function restartLevel(){
 }
 function goMenu(){
   clearInterval(transTimer);transTimer=null;
-  musicStop();pauseScreen.hidden=true;endScreen.hidden=true;modal.hidden=true;
+  musicStop();pauseScreen.hidden=true;$('confirmScreen').hidden=true;confirmCb=null;endScreen.hidden=true;modal.hidden=true;
   state='menu';done=[];score=0;
   buildLevel(0);resetLevel();startScreen.hidden=false;
 }
 $('startBtn').addEventListener('click',e=>{startLevel(0,false);e.currentTarget.blur();});
 $('pauseBtn').addEventListener('click',e=>{togglePause();e.currentTarget.blur();});
-$('restartBtn').addEventListener('click',e=>{restartLevel();e.currentTarget.blur();});
-$('toMenuBtn').addEventListener('click',e=>{goMenu();e.currentTarget.blur();});
+$('restartBtn').addEventListener('click',e=>{askConfirm('Chơi lại từ Level 1?','Điểm và tiến độ hiện tại sẽ mất.',restartLevel);e.currentTarget.blur();});
+$('toMenuBtn').addEventListener('click',e=>{askConfirm('Về menu?','Tiến độ hiện tại sẽ mất.',goMenu);e.currentTarget.blur();});
 $('resumeBtn').addEventListener('click',e=>{resumeGame();e.currentTarget.blur();});
 $('pRestartBtn').addEventListener('click',e=>{restartLevel();e.currentTarget.blur();});
 $('pMenuBtn').addEventListener('click',e=>{goMenu();e.currentTarget.blur();});
@@ -546,14 +624,28 @@ function syncCtrl(){
   const inGame=state==='play'||state==='paused';
   const k=state;if(k===ctrlKey)return;ctrlKey=k;
   $('pauseBtn').disabled=!inGame;$('restartBtn').disabled=!inGame;$('toMenuBtn').disabled=!inGame;
+  const playing=state==='play'||state==='question-wait';
+  game.classList.toggle('playing',playing);
+  if(!playing){keys.left=keys.right=keys.jump=false;document.querySelectorAll('#pad .on').forEach(b=>b.classList.remove('on'));}
   const ps=state==='paused';$('icPause').hidden=ps;$('icPlay').hidden=!ps;$('txPause').textContent=ps?'Tiếp tục':'Tạm dừng';
 }
 
 function liveStats(){
-  const list=[];
-  L.qs.forEach((q,k)=>{if(results[k]===false)list.push({q,t:'Làm sai',lv:L.name});});
-  L.qs.forEach((q,k)=>{if(results[k]===null)list.push({q,t:'Chưa mở',lv:L.name});});
-  return {correct,list,name:L.name};
+  return {correct,name:L.name,res:results.slice()};
+}
+function reviewItem(q,res){
+  const cls=res===true?'ok':res===false?'bad':'skip';
+  const lab=res===true?'Đúng':res===false?'Sai':res===null?'Chưa mở':'';
+  return `<li class="ri"><div class="rh">${lab?`<span class="badge ${cls}">${lab}</span>`:''}Câu ${q.n} · ${q.topic}</div><div class="rq">${q.q}</div><div class="ra">Đáp án: <b>${q.o[q.a]}</b></div><div class="re muted">${q.e}</div></li>`;
+}
+function reviewHtml(){
+  let out='';
+  LEVELS.forEach((lv,i)=>{
+    const st=done[i];if(!st)return;
+    const items=lv.qs.map((q,k)=>st.res[k]===null?'':reviewItem(q,st.res[k])).join('');
+    if(items)out+=`<li class="lvh">${lv.name} · ${lv.sub}</li>${items}`;
+  });
+  return out||'<li class="lvh">Bạn chưa mở khối ? nào.</li>';
 }
 function endGame(win){
   musicStop();
@@ -561,20 +653,20 @@ function endGame(win){
   done[levelIdx]=liveStats();
   if(win&&levelIdx<LEVELS.length-1)return showTransition();
   state='end';
-  let corr=0,cnt=0,list=[],lines=[];
-  done.forEach(st=>{if(!st)return;corr+=st.correct;cnt+=10;list=list.concat(st.list);lines.push(`${st.name}: <b>${st.correct}/10</b>`);});
+  let corr=0,cnt=0,lines=[];
+  done.forEach(st=>{if(!st)return;corr+=st.correct;cnt+=10;lines.push(`${st.name}: <b>${st.correct}/10</b>`);});
   let best=score;
   try{const prev=+localStorage.getItem('vatli6_best_total')||0;best=Math.max(prev,score);localStorage.setItem('vatli6_best_total',String(best));}catch(e){}
   const stars=starsFor(corr,cnt);
   const title=win?'Phá đảo rồi!':'Hết tim, thử lại nhé';
   endScreen.innerHTML=`<div class="card">
-    <h2>${title}</h2>
-    ${starsHtml(stars)}
-    <p>${lines.join(' · ')}</p>
-    <p>Điểm <b>${score}</b> · Điểm cao nhất <b>${best}</b></p>
-    ${list.length?`<p class="muted" style="margin-bottom:0">Cần ôn lại:</p><ul class="review">${list.map(({q,t,lv})=>`<li><b>${t}</b> · ${lv} · Câu ${q.n} (${q.topic}): ${q.q}<br><span class="muted">Đáp án: ${q.o[q.a]}</span></li>`).join('')}</ul>`:'<p class="muted">Bạn trả lời đúng tất cả các câu. Rất vững!</p>'}
+    <div class="endhead"><h2>${title}</h2>${starsHtml(stars)}</div>
+    <p class="sum">${lines.join(' · ')} · Điểm <b>${score}</b> · Cao nhất <b>${best}</b></p>
+    <p class="muted lbl" style="margin:6px 0 0">Các câu bạn đã trả lời:</p>
+    <ul class="review">${reviewHtml()}</ul>
     <div class="row"><button class="btn" id="againBtn" type="button">${win?'Chơi lại từ Level 1':'Chơi lại '+L.name}</button><button class="btn alt" id="menuBtn" type="button">Về menu</button></div></div>`;
   endScreen.hidden=false;
+  endScreen.scrollTop=0;
   $('againBtn').addEventListener('click',e=>{e.currentTarget.blur();if(win)startLevel(0,false);else{score=scoreAtStart;startLevel(levelIdx,true);}});
   $('menuBtn').addEventListener('click',e=>{e.currentTarget.blur();goMenu();});
 }
@@ -822,6 +914,7 @@ if(mqCompact.addEventListener)mqCompact.addEventListener('change',applyLayout);e
 window.addEventListener('orientationchange',()=>setTimeout(applyLayout,200));
 if(window.ResizeObserver)new ResizeObserver(()=>resize()).observe(stage);
 applyLayout();
+game.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.pad,.ctrl,canvas'))e.preventDefault();});
 
 let last=performance.now(),acc=0;
 function frame(t){
@@ -835,7 +928,7 @@ function frame(t){
   render();
 }
 requestAnimationFrame(frame);
-window.__g={applyLayout,enterFs,exitFs,get fs(){return game.className;},pauseGame,resumeGame,restartLevel,goMenu,get done(){return done;},get state(){return state;},get p(){return p;},get blocks(){return blocks;},get L(){return L;},answer,startLevel,openQuestion,closeQuestion,
+window.__g={get keys(){return keys;},applyLayout,enterFs,exitFs,get fs(){return game.className;},pauseGame,resumeGame,restartLevel,goMenu,get done(){return done;},get state(){return state;},get p(){return p;},get blocks(){return blocks;},get L(){return L;},answer,startLevel,openQuestion,closeQuestion,
   get answered(){return answered;},get hearts(){return hearts;},get score(){return score;},music,get leadMap(){return leadMap;}};
 })();
 </script>
