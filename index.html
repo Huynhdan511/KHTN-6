@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Phòng thí nghiệm ảo KHTN 6</title>
-<meta name="description" content="Mô phỏng thí nghiệm và trò chơi tương tác ôn tập KHTN 6">
-<meta name="theme-color" content="#083733">
+<title>Phòng thí nghiệm ảo KHTN 8</title>
+<meta name="description" content="Mô phỏng thí nghiệm và trò chơi tương tác ôn tập KHTN 8">
+<meta name="theme-color" content="#0b1a4a">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,18 +13,18 @@
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700;800&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --paper:#dcefec; --panel:#ffffff; --cardin:#f0f9f7; --card:#ffffff;
-    --ink:#082421; --muted:#2f5a56; --line:#b5d6d1; --band:#0b3f3b;
-    --brand:#0a7f78; --accent:#ffd23f; --ok:#0e8a6a; --bad:#c62828;
+    --paper:#dde6f7; --panel:#ffffff; --cardin:#f3f6fe; --card:#ffffff;
+    --ink:#0b1736; --muted:#3b4a72; --line:#b9c8e6; --band:#10204a;
+    --brand:#2b59ff; --accent:#ffd23f; --ok:#0e8a6a; --bad:#c62828;
     --navh:52px;
     --font:"Nunito Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     --head:"Lexend","Nunito Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   }
   @media (prefers-color-scheme: dark){
     :root{
-      --paper:#06191a; --panel:#0d2a2b; --cardin:#143a3b; --card:#143a3b;
-      --ink:#effaf8; --muted:#a9d3cf; --line:#2a5a58; --band:#1d5a54;
-      --brand:#5ad8cc; --bad:#ff8a80; --ok:#3ddc97;
+      --paper:#070d22; --panel:#111a3f; --cardin:#1a2652; --card:#1a2652;
+      --ink:#f2f5ff; --muted:#b4c2e8; --line:#2f3f75; --band:#22346e;
+      --brand:#7aa2ff; --bad:#ff8a80; --ok:#3ddc97;
     }
   }
   *{box-sizing:border-box}
@@ -36,7 +36,7 @@
 
   /* ===== phần đầu trang (gọn) ===== */
   .hero{
-    background-color:#0b4a46;color:#fff;padding:16px 0 18px;
+    background-color:#0e2159;color:#fff;padding:16px 0 18px;
     background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);
     background-size:28px 28px;
   }
@@ -47,10 +47,11 @@
   .lead{margin:0 0 4px;font-size:clamp(14px,2vw,16px);color:#dbe5ff;max-width:36em}
   .stat{margin:0;font-weight:700;font-size:14px;color:var(--accent)}
 
-  /* mô hình lò xo */
+  /* mô hình đòn bẩy */
   .lever{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:8px 14px 10px}
   .lever-hint{font-family:var(--head);font-size:14px;font-weight:600;color:var(--accent);margin:0 0 2px;line-height:1.3}
   .lever svg{display:block;width:100%;height:auto}
+  #beam{transform-origin:180px 147px;transition:transform .9s cubic-bezier(.34,1.56,.64,1)}
   .lever-ctl{display:flex;align-items:center;gap:10px}
   .lever-ctl label{font-size:12px;color:#d6e0ff;white-space:nowrap}
   .lever input[type=range]{flex:1;min-width:0;accent-color:var(--accent);height:22px}
@@ -58,10 +59,10 @@
   .lever-read span{display:block}
   .lever-read .st{font-weight:700;color:#ffd9d9}
   .lever.ok .lever-read .st{color:#7dffc4}
-  @media (prefers-reduced-motion: reduce){ .card,.card:hover,.card:active{transition:none} }
+  @media (prefers-reduced-motion: reduce){ #beam{transition:none} .card,.card:hover,.card:active{transition:none} }
 
   /* ===== thanh điều hướng ===== */
-  nav.nav{position:sticky;top:0;z-index:7;background:#083733;border-bottom:4px solid var(--accent)}
+  nav.nav{position:sticky;top:0;z-index:7;background:#0b1a4a;border-bottom:4px solid var(--accent)}
   nav.nav .wrap{display:flex;gap:6px;height:var(--navh);align-items:flex-end}
   nav.nav button{border:0;background:rgba(255,255,255,.10);color:#e4ebff;font:inherit;font-weight:700;padding:0 18px;height:42px;border-radius:12px 12px 0 0;cursor:pointer;transition:background .15s}
   nav.nav button:hover{background:rgba(255,255,255,.2)}
@@ -79,7 +80,7 @@
   /* ===== khung nội dung chính: nền trắng, chữ đậm ===== */
   main#list{
     width:calc(100% - 24px);max-width:1100px;margin:18px auto 40px;padding:22px 20px 6px;
-    background:var(--panel);border:2px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 rgba(8,55,51,.28);
+    background:var(--panel);border:2px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 rgba(16,32,74,.28);
   }
   @media (prefers-color-scheme: dark){ main#list{box-shadow:6px 6px 0 rgba(0,0,0,.5)} }
 
@@ -130,7 +131,7 @@
   /* ===== trình xem mô phỏng ===== */
   #viewer{position:fixed;inset:0;background:var(--paper);display:none;flex-direction:column;z-index:20}
   #viewer.on{display:flex}
-  #vbar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#083733;color:#fff;border-bottom:4px solid var(--accent)}
+  #vbar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#0b1a4a;color:#fff;border-bottom:4px solid var(--accent)}
   #vbar button,#vbar a{border:2px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:10px;padding:7px 12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none}
   #vbar button:hover,#vbar a:hover{background:rgba(255,255,255,.15)}
   #vtitle{flex:1;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -171,33 +172,36 @@
 <header class="hero">
   <div class="wrap">
     <div class="hero-text">
-      <h1 id="title">Phòng thí nghiệm ảo KHTN 6</h1>
+      <h1 id="title">Phòng thí nghiệm ảo KHTN 8</h1>
       <p class="lead">Thí nghiệm, trò chơi và ôn tập ngay trên điện thoại hay máy tính. Không cần đăng nhập.</p>
       <p class="stat" id="stat"></p>
     </div>
 
     <div class="lever" id="lever">
-      <p class="lever-hint">Thử xem: kéo thanh trượt để treo thêm quả cân</p>
-      <svg viewBox="0 0 360 142" role="img" aria-label="Mô hình lò xo treo các quả cân">
-        <rect x="70" y="4" width="100" height="8" rx="3" fill="#ffffff"/>
-        <line x1="120" y1="52" x2="244" y2="52" stroke="rgba(255,255,255,.55)" stroke-width="1.5" stroke-dasharray="3 3"/>
-        <g stroke="#ffffff" stroke-width="2">
-          <line x1="248" y1="52" x2="248" y2="84"/>
-          <line x1="243" y1="52" x2="253" y2="52"/><line x1="243" y1="60" x2="253" y2="60"/><line x1="243" y1="68" x2="253" y2="68"/><line x1="243" y1="76" x2="253" y2="76"/><line x1="243" y1="84" x2="253" y2="84"/>
+      <p class="lever-hint">Thử xem: kéo thanh trượt để đòn bẩy cân bằng</p>
+      <svg viewBox="0 80 360 118" role="img" aria-label="Mô hình đòn bẩy có hai quả cân">
+        <line x1="10" y1="186" x2="350" y2="186" stroke="rgba(255,255,255,.35)" stroke-width="2"/>
+        <polygon points="180,152 156,186 204,186" fill="#ffd23f"/>
+        <g id="beam">
+          <rect x="20" y="142" width="320" height="10" rx="5" fill="#ffffff"/>
+          <g stroke="rgba(14,33,89,.75)" stroke-width="2">
+            <line x1="30" y1="142" x2="30" y2="152"/><line x1="60" y1="142" x2="60" y2="152"/><line x1="90" y1="142" x2="90" y2="152"/><line x1="120" y1="142" x2="120" y2="152"/><line x1="150" y1="142" x2="150" y2="152"/>
+            <line x1="210" y1="142" x2="210" y2="152"/><line x1="240" y1="142" x2="240" y2="152"/><line x1="270" y1="142" x2="270" y2="152"/><line x1="300" y1="142" x2="300" y2="152"/><line x1="330" y1="142" x2="330" y2="152"/>
+          </g>
+          <g transform="translate(120 0)">
+            <rect x="-19" y="104" width="38" height="38" rx="6" fill="#ff7a7a" stroke="#fff" stroke-width="2"/>
+            <text x="0" y="128" text-anchor="middle" font-size="14" font-weight="800" fill="#10204a">3 N</text>
+          </g>
+          <g id="rw" transform="translate(225 0)">
+            <rect x="-19" y="112" width="38" height="30" rx="6" fill="#59d6ff" stroke="#fff" stroke-width="2"/>
+            <text x="0" y="132" text-anchor="middle" font-size="14" font-weight="800" fill="#10204a">2 N</text>
+          </g>
         </g>
-        <g font-size="11" fill="#ffffff" font-weight="700">
-          <text x="259" y="56">0</text><text x="259" y="72">2</text><text x="259" y="88">4</text>
-          <text x="248" y="40" text-anchor="middle" font-weight="600" fill="#d6e0ff">cm</text>
-        </g>
-        <line id="mk" x1="120" x2="244" y1="52" y2="52" stroke="#ffd23f" stroke-width="2.5" stroke-dasharray="5 3"/>
-        <path id="spring" d="" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
-        <g id="wts">
-          <line x1="120" y1="-6" x2="120" y2="1" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
-        </g>
+        <circle cx="180" cy="147" r="6" fill="#0e2159" stroke="#ffd23f" stroke-width="3"/>
       </svg>
       <div class="lever-ctl">
-        <label for="nw">Số quả cân (50 g)</label>
-        <input id="nw" type="range" min="0" max="4" step="1" value="2">
+        <label for="d2">Dời quả cân phải</label>
+        <input id="d2" type="range" min="1" max="5" step="0.5" value="1.5">
       </div>
       <p class="lever-read" id="leverRead" aria-live="polite"><span id="lr1"></span><span class="st" id="lr2"></span></p>
     </div>
@@ -232,7 +236,7 @@
   <div class="wrap">
     <div class="panel">
       <h2>⭐ Đánh giá sản phẩm</h2>
-      <p class="sub">Bạn vừa trải nghiệm “Phòng thí nghiệm ảo KHTN 6”. Ý kiến của bạn giúp thầy cô hoàn thiện sản phẩm. Phiếu này <b>ẩn danh</b>, không cần ghi tên.</p>
+      <p class="sub">Bạn vừa trải nghiệm “Phòng thí nghiệm ảo KHTN 8”. Ý kiến của bạn giúp thầy cô hoàn thiện sản phẩm. Phiếu này <b>ẩn danh</b>, không cần ghi tên.</p>
 
       <form id="rateForm" novalidate>
         <fieldset data-q="hailong" data-no="1">
@@ -284,7 +288,7 @@
   </div>
 </section>
 
-<footer>Dành cho học sinh lớp 6. Mở được trên máy tính và điện thoại.<div id="visit" hidden style="margin-top:6px;font-weight:700">Lượt truy cập: <span id="visitN">…</span></div></footer>
+<footer>Dành cho học sinh lớp 8. Mở được trên máy tính và điện thoại.<div id="visit" hidden style="margin-top:6px;font-weight:700">Lượt truy cập: <span id="visitN">…</span></div></footer>
 
 <div id="viewer" role="dialog" aria-modal="true">
   <div id="vbar">
@@ -345,76 +349,36 @@
   (function(){
     const tc = D.sims.filter(s=>s.type==='tro-choi').length;
     const tn = D.sims.length - tc;
-    document.getElementById('stat').textContent = D.sims.length ? ('Hiện có ' + tn + ' thí nghiệm và ' + tc + ' trò chơi.') : 'Nội dung đang được cập nhật.';
+    document.getElementById('stat').textContent = 'Hiện có ' + tn + ' thí nghiệm và ' + tc + ' trò chơi.';
   })();
 
-  /* ---------- mô hình lò xo ở đầu trang ---------- */
+  /* ---------- mô hình đòn bẩy ở đầu trang ---------- */
   (function(){
     const box = document.getElementById('lever');
-    const spring = document.getElementById('spring');
-    const wts = document.getElementById('wts');
-    const mk = document.getElementById('mk');
-    const sl = document.getElementById('nw');
+    const beam = document.getElementById('beam');
+    const rw = document.getElementById('rw');
+    const sl = document.getElementById('d2');
     const lr1 = document.getElementById('lr1'), lr2 = document.getElementById('lr2');
-    const Y0 = 52, PX = 8, NS = 'http://www.w3.org/2000/svg';
-    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const rects = [];
-    for(let i = 0; i < 4; i++){
-      const g = document.createElementNS(NS, 'g');
-      const r = document.createElementNS(NS, 'rect');
-      r.setAttribute('x', 98); r.setAttribute('y', i * 12 + 1); r.setAttribute('width', 44); r.setAttribute('height', 11);
-      r.setAttribute('rx', 3); r.setAttribute('fill', '#59d6ff'); r.setAttribute('stroke', '#ffffff'); r.setAttribute('stroke-width', 1);
-      const t = document.createElementNS(NS, 'text');
-      t.setAttribute('x', 120); t.setAttribute('y', i * 12 + 9.5); t.setAttribute('text-anchor', 'middle');
-      t.setAttribute('font-size', 8.5); t.setAttribute('font-weight', 800); t.setAttribute('fill', '#082421');
-      t.textContent = '50 g';
-      g.append(r, t); wts.append(g); rects.push(g);
-    }
-    function springPath(yEnd){
-      const x0 = 120, top = 12, amp = 12, coils = 4;
-      const a = top + 4, b = yEnd - 4;
-      let d = 'M' + x0 + ' ' + top + ' L' + x0 + ' ' + a;
-      for(let i = 0; i < coils * 2; i++){
-        const y = a + (b - a) * (i + 0.5) / (coils * 2);
-        d += ' L' + (x0 + (i % 2 === 0 ? -amp : amp)) + ' ' + y.toFixed(1);
+    const F1 = 3, D1 = 2, F2 = 2;
+    const fmt = n => String(n).replace('.', ',');
+    function update(first){
+      const d2 = parseFloat(sl.value);
+      const m1 = F1 * D1, m2 = F2 * d2;
+      rw.setAttribute('transform', 'translate(' + (180 + d2 * 30) + ' 0)');
+      const ang = Math.max(-16, Math.min(16, (m2 - m1) * 4));
+      const apply = () => { beam.style.transform = 'rotate(' + ang + 'deg)'; };
+      if(first){ setTimeout(apply, 350); } else { apply(); }
+      lr1.textContent = 'Trái: 3 N × 2 ô = ' + fmt(m1) + '.  Phải: 2 N × ' + fmt(d2) + ' ô = ' + fmt(m2);
+      if(m1 === m2){
+        box.classList.add('ok');
+        lr2.textContent = 'Cân bằng! Moment lực hai bên bằng nhau.';
+      }else{
+        box.classList.remove('ok');
+        lr2.textContent = (m1 > m2 ? 'Bên trái quay xuống' : 'Bên phải quay xuống') + ', chưa cân bằng.';
       }
-      return d + ' L' + x0 + ' ' + b + ' L' + x0 + ' ' + yEnd;
     }
-    let cur = 0, raf = 0;
-    function draw(ext){
-      const yEnd = Y0 + ext * PX;
-      spring.setAttribute('d', springPath(yEnd));
-      wts.setAttribute('transform', 'translate(0 ' + (yEnd + 6) + ')');
-      mk.setAttribute('y1', yEnd); mk.setAttribute('y2', yEnd);
-    }
-    function go(n){
-      cancelAnimationFrame(raf);
-      const from = cur, to = n;
-      if(reduce){ cur = to; draw(cur); return; }
-      const t0 = performance.now(), dur = 450;
-      (function step(t){
-        const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
-        cur = from + (to - from) * e; draw(cur);
-        if(p < 1) raf = requestAnimationFrame(step);
-      })(t0);
-    }
-    function show(n){
-      rects.forEach((g, i) => { g.style.display = i < n ? '' : 'none'; });
-      sl.setAttribute('aria-valuetext', n + ' quả cân');
-      if(n === 0){
-        lr1.textContent = 'Chưa treo quả cân nào: lò xo ở chiều dài tự nhiên.';
-        lr2.textContent = 'Treo thêm quả cân để lò xo dãn ra.';
-        box.classList.remove('ok'); return;
-      }
-      lr1.textContent = 'Treo ' + n + ' quả cân (' + (n * 50) + ' g): lò xo dãn ' + n + ' cm.';
-      lr2.textContent = n === 1 ? 'Đây là mốc để so sánh các lần treo sau.' : 'Khối lượng gấp ' + n + ' lần thì độ dãn cũng gấp ' + n + ' lần.';
-      box.classList.add('ok');
-    }
-    sl.addEventListener('input', () => { const n = parseInt(sl.value, 10); show(n); go(n); });
-    draw(0);
-    const n0 = parseInt(sl.value, 10);
-    show(n0);
-    if(reduce){ cur = n0; draw(cur); } else { setTimeout(() => go(n0), 350); }
+    sl.addEventListener('input', ()=>update(false));
+    update(true);
   })();
 
   /* ---------- danh sách bài ---------- */
@@ -447,12 +411,12 @@
       const d = el('details','chuong'); d.style.setProperty('--c',ch.mau);
       d.open = !!(shown.length);
 
-      const m = ch.ten.match(/^(Chương|Chủ đề|Phần)\s+([IVXLC\d]+)\s*[.:]\s*(.+)$/i);
+      const m = ch.ten.match(/^Chương\s+([IVXLC]+)\.\s*(.+)$/i);
       const sm = el('summary');
       const nb = el('span','numblock');
-      if(m){ nb.append(el('span','numeral',m[2]), el('span','numlabel',m[1])); }
+      if(m){ nb.append(el('span','numeral',m[1]), el('span','numlabel','Chương')); }
       else { nb.append(el('span','numeral ico',ch.icon)); }
-      sm.append(nb, el('span','ctitle', m ? m[3] : ch.ten));
+      sm.append(nb, el('span','ctitle', m ? m[2] : ch.ten));
       if(all.length) sm.append(el('span','count', all.length+' mô phỏng'));
       d.append(sm);
 
@@ -601,5 +565,6 @@
   window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferred=e; const b=document.getElementById('install'); b.style.display='inline-block'; b.onclick=()=>{deferred.prompt();b.style.display='none';}; });
 })();
 </script>
+<script src="season.js"></script>
 </body>
 </html>
