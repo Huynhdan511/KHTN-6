@@ -1,3 +1,5 @@
+<!doctype html>
+<meta charset="utf-8">
 <title>Hành trình Vật lí 6</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -161,6 +163,9 @@ canvas,.pad,.ctrl{touch-action:none;-webkit-touch-callout:none;user-select:none;
 .game.fs .pad .jump,.game.compact .pad .jump{width:clamp(92px,30vh,140px);height:clamp(60px,21vh,92px);border-radius:999px}
 .game.fs .pad .grp button.on,.game.compact .pad .grp button.on{background:var(--accent);color:var(--accent-fg)}
 .pad .grp button.on{background:var(--accent);color:var(--accent-fg)}
+#startScreen{align-items:center;justify-content:center;background:rgba(14,26,60,.35)}
+#startScreen #startBtn{font-family:var(--font-display);font-size:clamp(1.3rem,5vw,2rem);padding:14px 44px;min-height:64px;border-radius:999px;box-shadow:0 8px 28px rgba(0,0,0,.35)}
+.fb.hint-only span{display:block}
 </style>
 
 <div class="wrap">
@@ -193,20 +198,7 @@ canvas,.pad,.ctrl{touch-action:none;-webkit-touch-callout:none;user-select:none;
     <div class="toast" id="toast"></div>
 
     <div class="screen" id="startScreen">
-      <div class="card">
-        <h2>Hành trình Vật lí 6</h2>
-        <p class="muted">Chạy qua phòng thí nghiệm, đội đầu 10 khối <b>?</b> để trả lời câu hỏi ôn tập, rồi chạm cờ đích.</p>
-        <ul class="how">
-          <li>Trả lời đúng: được điểm. Trả lời sai: mất 1 tim và xem đáp án.</li>
-          <li>Nhảy lên đầu "Lực cản" để diệt. Chạm vào bên hông hoặc rơi xuống hố sẽ mất tim. Bạn có 5 tim.</li>
-          <li>Phải mở đủ 10 khối <b>?</b> thì cờ đích mới mở.</li>
-          <li>Phá đảo Level 1 để sang Level 2 với câu hỏi vận dụng khó hơn.</li>
-          <li class="kbd-only">Phím <b>P</b> hoặc <b>Esc</b> để tạm dừng.</li>
-        </ul>
-        <div class="row">
-          <button class="btn" id="startBtn" type="button">Bắt đầu</button>
-        </div>
-      </div>
+      <button class="btn" id="startBtn" type="button">Bắt đầu</button>
     </div>
     <div class="screen" id="pauseScreen" hidden>
       <div class="card">
@@ -250,66 +242,86 @@ canvas,.pad,.ctrl{touch-action:none;-webkit-touch-callout:none;user-select:none;
 const QS1 = [
  {n:1, topic:'Phép đo', q:'Cặp dụng cụ đo và đơn vị đo nào sau đây ĐÚNG?',
   o:['Đồng hồ – giây (s)','Nhiệt kế – kilôgam (kg)','Cân – mét (m)','Thước – niutơn (N)'], a:0,
+  h:'Xét từng cặp: dụng cụ đó dùng để đo đại lượng nào? Đơn vị của đại lượng ấy là gì?',
   e:'Thời gian: đồng hồ, đơn vị giây (s). Nhiệt độ: nhiệt kế, đơn vị độ C (°C). Chiều dài: thước, đơn vị mét (m). Khối lượng: cân, đơn vị kilôgam (kg).'},
  {n:2, topic:'Phép đo', q:'Độ chia nhỏ nhất (ĐCNN) của một dụng cụ đo là gì?',
   o:['Giá trị lớn nhất mà dụng cụ đo được','Giá trị giữa hai vạch chia liên tiếp trên dụng cụ','Độ dài của cả thang chia trên dụng cụ','Giá trị của vạch chia đầu tiên trên dụng cụ'], a:1,
+  h:'Từ khóa là "độ chia": nó nói về các vạch trên thang đo, không phải cả thang đo. Đừng nhầm với giới hạn đo (GHĐ).',
   e:'ĐCNN là giá trị giữa hai vạch chia liên tiếp. Kết quả đo ghi với số chữ số thập phân tương ứng với ĐCNN, kèm theo đơn vị.'},
  {n:3, topic:'Lực', q:'Phát biểu nào sau đây về lực là ĐÚNG?',
   o:['Lực là tác dụng đẩy hoặc kéo, có thể làm vật biến dạng hoặc đổi chuyển động','Lực chỉ làm cho vật chuyển động nhanh hơn, không làm vật biến dạng','Lực là khả năng giữ cho vật đứng yên mãi mãi khi có tác dụng khác','Lực là đại lượng cho biết vật nặng hay nhẹ, đo bằng đồng hồ'], a:0,
+  h:'Nhớ lại: khi em đẩy, kéo hoặc bóp một vật, vật có thể thay đổi những gì?',
   e:'Lực là tác dụng đẩy hoặc kéo của vật này lên vật khác. Lực có thể làm vật biến dạng, thay đổi tốc độ hoặc đổi hướng chuyển động.'},
  {n:4, topic:'Lực', q:'Lực nào sau đây là lực KHÔNG tiếp xúc?',
   o:['Tay đẩy cánh cửa mở ra','Chân đá vào quả bóng','Nam châm hút chiếc đinh sắt đặt cách xa nó','Sợi dây kéo chiếc xe đồ chơi'], a:2,
+  h:'Tìm trường hợp mà vật gây ra lực không chạm vào vật chịu lực.',
   e:'Lực không tiếp xúc xuất hiện khi hai vật không chạm vào nhau, như lực hút của nam châm hay lực hút của Trái Đất. Ba trường hợp còn lại là lực tiếp xúc.'},
  {n:5, topic:'Biểu diễn lực', q:'Mũi tên biểu diễn một lực có đặc điểm nào sau đây?',
   o:['Gốc đặt tại vật chịu lực, hướng theo chiều của lực, độ dài tỉ lệ với độ lớn lực theo tỉ xích','Gốc đặt tại điểm bất kì, hướng ngược chiều lực, độ dài tùy ý','Gốc đặt tại vật gây ra lực, hướng theo phương ngang, độ dài luôn là 1 cm','Chỉ cần vẽ phương của lực, không cần vẽ chiều và độ dài'], a:0,
+  h:'Nhớ lại các yếu tố của một lực, rồi xem mỗi yếu tố được thể hiện bằng phần nào của mũi tên.',
   e:'Một lực có 3 yếu tố: điểm đặt (gốc mũi tên), phương và chiều (hướng mũi tên), độ lớn (độ dài mũi tên theo tỉ xích).'},
  {n:6, topic:'Phép đo', q:'Dụng cụ thường dùng để đo thời gian và nhiệt độ của một vật lần lượt là:',
   o:['Thước kẻ và cân đồng hồ','Đồng hồ và nhiệt kế','Lực kế và bình chia độ','Cân điện tử và thước dây'], a:1,
+  h:'Chú ý chữ "lần lượt": dụng cụ thứ nhất đo thời gian, dụng cụ thứ hai đo nhiệt độ.',
   e:'Đồng hồ đo thời gian. Nhiệt kế đo nhiệt độ, đơn vị thường dùng hằng ngày ở nước ta là độ C (°C).'},
  {n:7, topic:'Phép đo', q:'Dùng thước có ĐCNN 1 mm để đo chiều dài chiếc bút chì. Cách ghi kết quả nào đúng quy tắc?',
   o:['15 cm','15,45 cm','15,4 cm','15,40 cm'], a:2,
+  h:'Đổi ĐCNN 1 mm ra cm. Số chữ số sau dấu phẩy của kết quả phải phù hợp với ĐCNN.',
   e:'ĐCNN 1 mm = 0,1 cm nên kết quả chỉ có một chữ số thập phân: 15,4 cm.'},
  {n:8, topic:'Lực', q:'Bóp mạnh quả bóng cao su làm bóng bẹp lại. Quả táo chín rời cành rơi xuống đất. Phát biểu nào đúng?',
   o:['Bóng biến dạng do lực tiếp xúc; táo rơi nhanh dần do lực hút của Trái Đất, là lực không tiếp xúc','Bóng biến dạng do lực không tiếp xúc; táo rơi nhanh dần do lực tiếp xúc','Bóng đổi hướng chuyển động do lực tiếp xúc; táo bị biến dạng do lực không tiếp xúc','Cả hai tình huống đều là lực tiếp xúc vì có vật tác dụng lên vật khác'], a:0,
+  h:'Xét từng vật: cái gì tác dụng lực lên nó, có chạm vào nó không, lực làm nó biến dạng hay đổi chuyển động?',
   e:'Tay chạm vào bóng nên là lực tiếp xúc, làm bóng biến dạng. Trái Đất hút quả táo mà không chạm vào nó nên là lực không tiếp xúc, làm táo đổi tốc độ (rơi nhanh dần).'},
  {n:9, topic:'Biểu diễn lực', q:'Lực hút của nam châm lên viên bi sắt được biểu diễn bằng mũi tên thẳng đứng, hướng từ dưới lên, dài 2 cm (tỉ xích 1 cm ứng với 5 N). Mô tả đúng lực này là:',
   o:['Phương thẳng đứng, chiều từ dưới lên trên, độ lớn 10 N','Phương thẳng đứng, chiều từ trên xuống dưới, độ lớn 10 N','Phương nằm ngang, chiều từ trái sang phải, độ lớn 5 N','Phương thẳng đứng, chiều từ dưới lên trên, độ lớn 2 N'], a:0,
+  h:'Phương, chiều của lực trùng với mũi tên. Độ lớn bằng số xentimét nhân với giá trị ứng với 1 cm.',
   e:'Độ lớn = 2 × 5 N = 10 N. Phương và chiều của lực trùng với phương và chiều của mũi tên: thẳng đứng, từ dưới lên trên.'},
  {n:10, topic:'Biểu diễn lực', q:'Một người nâng kiện hàng theo phương thẳng đứng, chiều từ dưới lên, với lực 150 N. Theo tỉ xích 1 cm ứng với 50 N, mũi tên biểu diễn lực dài bao nhiêu?',
   o:['3 cm','5 cm','1,5 cm','7,5 cm'], a:0,
+  h:'Tính xem lực 150 N gồm bao nhiêu phần 50 N, mỗi phần vẽ dài 1 cm.',
   e:'Độ dài mũi tên = 150 : 50 = 3 cm. Gốc đặt tại kiện hàng, hướng thẳng đứng từ dưới lên, ghi F = 150 N.'}
 ];
 
 const QS2 = [
  {n:1, topic:'Phép đo · vận dụng', q:'Hai bạn cùng đo một chiếc bút bằng thước có ĐCNN 1 mm. Bạn An ghi 14,6 cm, bạn Bình ghi 14,63 cm. Phát biểu nào đúng?',
   o:['An ghi đúng; Bình ghi sai vì có nhiều chữ số thập phân hơn mức ĐCNN cho phép','Bình ghi đúng vì kết quả càng nhiều chữ số càng chính xác','Cả hai đều sai vì kết quả đo chiều dài phải ghi bằng số nguyên','Cả hai đều đúng vì kết quả đo chỉ là giá trị gần đúng'], a:0,
+  h:'Đổi ĐCNN ra cm, rồi xét xem thước có cho phép đọc đến chữ số mà mỗi bạn đã ghi không.',
   e:'ĐCNN 1 mm = 0,1 cm nên kết quả chỉ có một chữ số thập phân. Thước không cho phép đọc đến phần trăm của cm, nên 14,63 cm là ghi quá mức độ chính xác của dụng cụ.'},
  {n:2, topic:'Phép đo · vận dụng', q:'Một vận động viên chạy hết 2,5 phút. Thời gian đó bằng bao nhiêu giây?',
   o:['150 s','250 s','125 s','90 s'], a:0,
+  h:'1 phút bằng bao nhiêu giây? Từ đó đổi 2,5 phút.',
   e:'1 phút = 60 s nên 2,5 phút = 2,5 × 60 = 150 s.'},
  {n:3, topic:'Phép đo · vận dụng', q:'Khi đo nhiệt độ của cốc nước nóng bằng nhiệt kế, cách làm nào sau đây ĐÚNG?',
   o:['Ước lượng nhiệt độ, chọn nhiệt kế phù hợp, đặt bầu nhiệt kế vào nước không chạm đáy cốc, đọc khi mực chất lỏng đã ổn định','Đặt bầu nhiệt kế chạm đáy cốc cho chắc chắn, đọc ngay khi vừa nhúng vào','Lấy nhiệt kế ra khỏi cốc rồi mới đọc để nhìn rõ hơn','Dùng nhiệt kế y tế vì chính xác nhất trong mọi trường hợp'], a:0,
+  h:'Nhớ lại các bước đo nhiệt độ: chọn nhiệt kế, đặt bầu nhiệt kế, thời điểm đọc và cách đọc.',
   e:'Phải chọn nhiệt kế có giới hạn đo và ĐCNN phù hợp, không để bầu nhiệt kế chạm đáy hoặc thành cốc, chờ mực chất lỏng ổn định rồi đọc, mắt nhìn vuông góc với mực chất lỏng. Nhiệt kế y tế không đo được nước nóng.'},
  {n:4, topic:'Phép đo · vận dụng', q:'Cách đặt thước để đo chiều dài chiếc bút chì nào sau đây là ĐÚNG?',
   o:['Đặt thước dọc theo bút chì, vạch 0 ngang với một đầu bút, mắt nhìn vuông góc với cạnh thước ở đầu kia','Đặt thước lệch so với bút chì, vạch 0 ngang với một đầu, nhìn chếch từ phía trên xuống','Đặt thước vuông góc với bút chì rồi đọc số ở giữa bút','Đặt thước ở vị trí bất kì miễn là đọc được vạch gần nhất'], a:0,
+  h:'Chú ý 3 điều: hướng đặt thước, vị trí vạch số 0 và hướng đặt mắt khi đọc.',
   e:'Thước phải đặt dọc theo chiều dài vật, vạch 0 ngang với một đầu vật, mắt nhìn theo hướng vuông góc với cạnh thước ở đầu kia của vật để đọc kết quả.'},
  {n:5, topic:'Lực · vận dụng', q:'Cầu thủ đá vào quả bóng đang lăn đến, quả bóng bay ngược trở lại. Kết quả tác dụng của lực và loại lực là:',
   o:['Làm bóng đổi hướng chuyển động; lực tiếp xúc','Làm bóng biến dạng; lực không tiếp xúc','Làm bóng đổi hướng chuyển động; lực không tiếp xúc','Làm bóng đứng yên; lực tiếp xúc'], a:0,
+  h:'Chân có chạm vào bóng không? So sánh chuyển động của bóng trước và sau khi đá.',
   e:'Chân chạm vào bóng nên là lực tiếp xúc. Bóng đang lăn đến rồi bay ngược lại, tức là lực đã làm đổi hướng chuyển động (và tốc độ) của bóng.'},
  {n:6, topic:'Lực · vận dụng', q:'Cho các tình huống: (1) kéo gầu nước từ giếng lên; (2) nam châm hút chiếc đinh sắt đặt cách nó 3 cm; (3) quả cầu rơi từ tay xuống đất; (4) đẩy chiếc xe hàng. Những tình huống có lực không tiếp xúc là:',
   o:['(2) và (3)','(1) và (4)','(1) và (2)','(3) và (4)'], a:0,
+  h:'Với mỗi tình huống, tự hỏi: vật gây ra lực có chạm vào vật chịu lực không?',
   e:'Ở (2) nam châm và đinh không chạm nhau, ở (3) Trái Đất hút quả cầu mà không chạm vào nó, nên đó là lực không tiếp xúc. (1) và (4) có vật chạm trực tiếp nên là lực tiếp xúc.'},
  {n:7, topic:'Biểu diễn lực · vận dụng', q:'Một lực kéo 300 N tác dụng lên thùng hàng theo phương ngang, chiều từ trái sang phải. Theo tỉ xích 1 cm ứng với 100 N, mũi tên biểu diễn lực là:',
   o:['Nằm ngang, hướng sang phải, dài 3 cm','Nằm ngang, hướng sang trái, dài 3 cm','Thẳng đứng, hướng lên, dài 3 cm','Nằm ngang, hướng sang phải, dài 30 cm'], a:0,
+  h:'Mũi tên cùng phương, chiều với lực. Chiều dài bằng độ lớn lực chia cho giá trị ứng với 1 cm.',
   e:'Độ dài mũi tên = 300 : 100 = 3 cm. Mũi tên có phương và chiều trùng với lực: nằm ngang, hướng từ trái sang phải, gốc đặt tại thùng hàng.'},
  {n:8, topic:'Biểu diễn lực · vận dụng', q:'Mũi tên biểu diễn một lực dài 3,5 cm, tỉ xích 1 cm ứng với 20 N. Độ lớn của lực là:',
   o:['70 N','35 N','7 N','17,5 N'], a:0,
+  h:'Mỗi 1 cm ứng với 20 N. Mũi tên dài bao nhiêu xentimét?',
   e:'Độ lớn lực = 3,5 × 20 N = 70 N.'},
  {n:9, topic:'Biểu diễn lực · vận dụng', q:'Muốn biểu diễn lực 240 N bằng mũi tên dài 4 cm, ta phải chọn tỉ xích nào?',
   o:['1 cm ứng với 60 N','1 cm ứng với 40 N','1 cm ứng với 50 N','1 cm ứng với 96 N'], a:0,
+  h:'Tỉ xích cho biết 1 cm ứng với bao nhiêu niutơn. Hãy chia độ lớn lực cho chiều dài mũi tên.',
   e:'Mỗi 1 cm ứng với 240 : 4 = 60 N.'},
  {n:10, topic:'Tổng hợp', q:'Phát biểu nào sau đây SAI?',
   o:['Lực chỉ xuất hiện khi hai vật tiếp xúc với nhau','Lực có thể làm vật biến dạng hoặc thay đổi chuyển động','Lực hút của Trái Đất là lực không tiếp xúc','Lực được biểu diễn bằng mũi tên có điểm đặt, phương, chiều và độ lớn'], a:0,
+  h:'Đề hỏi phát biểu SAI. Nhớ lại: có mấy loại lực? Thử nghĩ đến nam châm.',
   e:'Lực có thể xuất hiện cả khi hai vật không chạm nhau (lực không tiếp xúc), ví dụ lực hút của nam châm hay của Trái Đất. Ba phát biểu còn lại đúng.'}
 ];
 
@@ -348,9 +360,19 @@ let state='menu'; // menu | play | paused | question-wait | question | transitio
 let done=[], transTimer=null;
 let L=LEVELS[0], levelIdx=0, solids=[], blocks=[], platDefs=[], clouds=[];
 let tick=0, cam=0, hearts=MAX_HEARTS, score=0, scoreAtStart=0, answered=0, correct=0;
-let results=[], p, enemies, coins, particles, checkpoint, pending=null, toastT=0, flagCool=0, cur=null;
+let qOrder=[], askNo=[], results=[], p, enemies, coins, particles, checkpoint, pending=null, toastT=0, flagCool=0, cur=null;
 const keys={left:false,right:false,jump:false,jumpPressed:false};
 const bestKey=i=>'vatli6_best_'+(i+1);
+
+/* Xáo trộn, bảo đảm thứ tự mới khác lần trước */
+const lastOrders={};
+function newOrder(key,n){
+  const prev=lastOrders[key];
+  let a;
+  do{a=shuffle([...Array(n).keys()]);}while(prev&&a.join()===prev);
+  lastOrders[key]=a.join();
+  return a;
+}
 
 function buildLevel(i){
   levelIdx=i;L=LEVELS[i];
@@ -369,6 +391,7 @@ function genCoins(){
 }
 function resetLevel(){
   hearts=MAX_HEARTS; answered=0; correct=0; results=new Array(10).fill(null);
+  qOrder=newOrder('lv'+levelIdx,L.qs.length); askNo=new Array(10).fill(0);
   blocks.forEach(b=>{b.state='new';b.bump=0;});
   enemies=L.enemies.map(([a,b],k)=>({x:a+30,y:GROUND-32,w:36,h:32,min:a,max:b,dir:k%2?1:-1,speed:1+(k%3)*0.2+levelIdx*0.25,alive:true,squash:0}));
   coins=genCoins().map(([x,y])=>({x,y,got:false}));
@@ -533,14 +556,15 @@ document.querySelectorAll('#pad .jump').forEach(btn=>{
 /* ---------- Câu hỏi ---------- */
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function openQuestion(block){
-  const q=L.qs[block.q];
-  const order=shuffle([0,1,2,3]);
+  const q=L.qs[qOrder[block.q]];
+  const order=newOrder('opt'+L.id+'-'+q.n,4);
+  askNo[block.q]=answered+1;
   cur={block,q,order,correctPos:order.indexOf(q.a)};
   state='question';duck(true);
   keys.left=keys.right=keys.jump=false;
   delete modal.dataset.done;
   modal.innerHTML=`<div class="qcard">
-    <span class="qtag">${L.name} · Câu ${q.n} · ${q.topic}</span>
+    <span class="qtag">${L.name} · Câu ${answered+1} · ${q.topic}</span>
     <h2 class="qtext" id="qtext">${q.q}</h2>
     <div class="opts">${order.map((oi,pos)=>`<button type="button" class="opt" data-pos="${pos}"><span class="k">${'ABCD'[pos]}</span><span>${q.o[oi]}</span></button>`).join('')}</div>
     <div id="fbBox"></div></div>`;
@@ -551,12 +575,12 @@ function answer(pos){
   if(modal.dataset.done)return;
   modal.dataset.done='1';
   const ok=pos===cur.correctPos;
-  modal.querySelectorAll('.opt').forEach((b,i)=>{b.disabled=true;if(i===cur.correctPos)b.classList.add('right');else if(i===pos)b.classList.add('wrong');});
+  modal.querySelectorAll('.opt').forEach((b,i)=>{b.disabled=true;if(i===pos)b.classList.add(ok?'right':'wrong');});
   results[cur.block.q]=ok; answered++;
   if(ok){correct++;score+=L.pts;sfx('good');}else{hearts--;sfx('bad');}
   cur.block.state=ok?'right':'wrong';
   updateHud();
-  $('fbBox').innerHTML=`<div class="fb ${ok?'good':'bad'}"><strong>${ok?'Chính xác! +'+L.pts+' điểm':'Chưa đúng, bạn mất 1 tim.'}</strong>${cur.q.e}</div>
+  $('fbBox').innerHTML=`<div class="fb ${ok?'good':'bad'}"><strong>${ok?'Chính xác! +'+L.pts+' điểm':'Chưa đúng, bạn mất 1 tim.'}</strong>${ok?cur.q.e:'<b>Gợi ý:</b> '+cur.q.h}</div>
     <div class="row"><button type="button" class="btn" id="contBtn">${hearts<=0?'Xem kết quả':'Tiếp tục'}</button></div>`;
   $('contBtn').addEventListener('click',e=>{closeQuestion();e.currentTarget.blur();});
 }
@@ -631,18 +655,21 @@ function syncCtrl(){
 }
 
 function liveStats(){
-  return {correct,name:L.name,res:results.slice()};
+  return {correct,name:L.name,res:results.slice(),order:qOrder.slice(),no:askNo.slice()};
 }
-function reviewItem(q,res){
-  const cls=res===true?'ok':res===false?'bad':'skip';
-  const lab=res===true?'Đúng':res===false?'Sai':res===null?'Chưa mở':'';
-  return `<li class="ri"><div class="rh">${lab?`<span class="badge ${cls}">${lab}</span>`:''}Câu ${q.n} · ${q.topic}</div><div class="rq">${q.q}</div><div class="ra">Đáp án: <b>${q.o[q.a]}</b></div><div class="re muted">${q.e}</div></li>`;
+function reviewItem(q,res,no){
+  const ok=res===true;
+  const detail=ok?`<div class="ra">Đáp án: <b>${q.o[q.a]}</b></div><div class="re muted">${q.e}</div>`
+                 :`<div class="re"><b>Gợi ý:</b> ${q.h}</div>`;
+  return `<li class="ri"><div class="rh"><span class="badge ${ok?'ok':'bad'}">${ok?'Đúng':'Sai'}</span>Câu ${no} · ${q.topic}</div><div class="rq">${q.q}</div>${detail}</li>`;
 }
 function reviewHtml(){
   let out='';
   LEVELS.forEach((lv,i)=>{
     const st=done[i];if(!st)return;
-    const items=lv.qs.map((q,k)=>st.res[k]===null?'':reviewItem(q,st.res[k])).join('');
+    const items=st.res.map((r,k)=>({r,k,no:st.no[k]})).filter(x=>x.r!==null)
+      .sort((a,b)=>a.no-b.no)
+      .map(x=>reviewItem(lv.qs[st.order[x.k]],x.r,x.no)).join('');
     if(items)out+=`<li class="lvh">${lv.name} · ${lv.sub}</li>${items}`;
   });
   return out||'<li class="lvh">Bạn chưa mở khối ? nào.</li>';
