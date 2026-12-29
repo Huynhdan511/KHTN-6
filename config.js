@@ -9,6 +9,9 @@ window.KHTN_CONFIG = {
   // Để trống "" thì không thống kê.
   gcCode: "khtn6huynhdan",
 
+  // URL Apps Script của bảng vàng. Để trống "" thì chỉ hiện điểm trên máy đang dùng.
+  boardUrl: "",
+
   // "URL ứng dụng web" của Google Apps Script nhận phiếu đánh giá.
   // Để trống "" thì chưa gửi được đánh giá.
   ratingUrl: "https://script.google.com/macros/s/AKfycbze--fyGJrG3AghjVTtZDWFgHfMbsbYt4uRCNSKsZSpZppuulJvy4sNpUCLteUumGGmqA/exec"
