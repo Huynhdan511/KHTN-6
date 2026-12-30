@@ -320,10 +320,6 @@ textarea{width:100%;min-height:150px;box-sizing:border-box;border-radius:10px;bo
         <div class="body">
           <p class="lead" id="bankLead"></p>
           <div class="chips" id="chips"></div>
-          <div class="row">
-            <button class="btn" id="bList">Xem danh sách câu hỏi</button>
-          </div>
-          <ul class="qlist" id="qlist" hidden></ul>
         </div>
       </section>
 
@@ -734,7 +730,7 @@ function drawGate(d){
   const by=yOfT(t), half=HWB*t, laneW=half*0.5, Gh=300*t;
   for(let i=0;i<4;i++){
     const gx=CX+LANES[i]*half; const sel=(G.mode==='ask'&&G.lane===i&&G.intro>=INTRO);
-    const isCorr=(G.mode==='dash'||G.mode==='drive')&&G.correct===i; const isWrong=(G.mode==='dash'||G.mode==='drive')&&G.chosen===i&&G.chosen!==G.correct;
+    const isCorr=(G.mode==='dash'||G.mode==='drive')&&G.correct===i&&G.chosen===i; const isWrong=(G.mode==='dash'||G.mode==='drive')&&G.chosen===i&&G.chosen!==G.correct;
     // vệt sáng trên đường
     const ga=sel?.5+.15*Math.sin(G.time*8):(isCorr?.55:(isWrong?.5:.16));
     c.fillStyle=isCorr?'rgba(56,255,138,'+ga+')':isWrong?'rgba(255,77,94,'+ga+')':LCOL[i]+Math.round(ga*255).toString(16).padStart(2,'0');
@@ -895,8 +891,8 @@ function renderQuestion(qq){
 function showResult(kind,qq){
   const b=$('#qbox'); b.classList.remove('res-ok','res-bad'); b.classList.add(kind==='ok'?'res-ok':'res-bad');
   $('#qtxt').textContent=kind==='ok'?'Chính xác! +100':(kind==='time'?'Hết giờ!':'Chưa đúng!');
-  $('#qsub').textContent=(kind==='ok'?'Đáp án ':'Đáp án đúng: ')+LL[qq.k]+' • '+qq.a[qq.k];
-  $('#qexp').textContent=qq.e; fitBanner();
+  $('#qsub').textContent=kind==='ok'?'Đáp án '+LL[qq.k]+' • '+qq.a[qq.k]:'Em hãy xem lại bài và thử lại ở lượt sau.';
+  $('#qexp').textContent=kind==='ok'?qq.e:''; fitBanner();
 }
 function setHint(mode){
   const k=$('#keys');
@@ -928,12 +924,8 @@ function renderBank(){
   $('#bankLead').textContent=`Chọn chủ đề cho lượt chơi. Mỗi lượt lấy ngẫu nhiên các câu từ chủ đề đã chọn, sắp từ dễ đến khó (hiện có ${bank.filter(x=>act.includes(x.t)).length} câu).`;
   $('#chips').innerHTML=tps.map((t,i)=>{ const [a,b]=t.includes(' · ')?t.split(' · '):[t,'']; const n=bank.filter(x=>x.t===t).length;
     return `<button class="chip" data-t="${i}" aria-pressed="${act.includes(t)}"><span class="tick">✓</span><span>${b?`<b>${esc(a)}</b>${esc(b)}`:`<b>${esc(a)}</b>`}</span><span class="n">${n} câu</span></button>`; }).join('');
-  $('#chips').querySelectorAll('.chip').forEach(btn=>btn.onclick=()=>{ const t=tps[+btn.dataset.t]; let cur=activeTopics(); cur=cur.includes(t)?cur.filter(x=>x!==t):[...cur,t]; if(!cur.length) return; selTopics=cur; store.set('vlr6-topics',cur); sfx.click(); renderBank(); if(!$('#qlist').hidden) renderList(); });
+  $('#chips').querySelectorAll('.chip').forEach(btn=>btn.onclick=()=>{ const t=tps[+btn.dataset.t]; let cur=activeTopics(); cur=cur.includes(t)?cur.filter(x=>x!==t):[...cur,t]; if(!cur.length) return; selTopics=cur; store.set('vlr6-topics',cur); sfx.click(); renderBank(); });
 }
-function renderList(){
-  const act=activeTopics(); $('#qlist').innerHTML=bank.filter(x=>act.includes(x.t)).map((x,i)=>`<li><div class="tp">${esc(x.t)} · ${LV[x.lv||2]}</div><div class="qq">${i+1}. ${esc(x.q)}</div><ol>${x.a.map((a,j)=>`<li class="${j===x.k?'ok':''}">${LL[j]}. ${esc(a)}${j===x.k?' ✓':''}</li>`).join('')}</ol>${x.e?`<div class="ex">${esc(x.e)}</div>`:''}</li>`).join('');
-}
-$('#bList').onclick=()=>{ const l=$('#qlist'); l.hidden=!l.hidden; $('#bList').textContent=l.hidden?'Xem danh sách câu hỏi':'Ẩn danh sách câu hỏi'; if(!l.hidden) renderList(); };
 /* --- Thông tin giữa trận / xem lại --- */
 function openInfo(kind){
   const body=$('#infoBody');
@@ -942,7 +934,7 @@ function openInfo(kind){
     body.innerHTML=`<p class="lead">Chủ đề: ${esc(activeTopics().join(' · '))}</p><p class="lead">Đã trả lời ${G.res.length}/${n} câu · Điểm ${G.score} · Còn ${G.hearts} lượt</p><div class="prog">${G.qs.map((_,i)=>{ const r=G.res[i]; return `<i class="${r?(r.ok?'ok':'bad'):''}">${i+1}</i>`; }).join('')}</div><p class="lead">Đáp án của các câu chưa chơi được giữ kín.</p>`;
   } else {
     $('#infoTitle').textContent='Câu cần ôn lại'; const wrong=G.res.filter(r=>!r.ok);
-    body.innerHTML=wrong.length?`<ul class="qlist">${wrong.map(r=>`<li><div class="qq">${esc(r.q.q)}</div><ol>${r.q.a.map((a,j)=>`<li class="${j===r.q.k?'ok':''}">${LL[j]}. ${esc(a)}${j===r.q.k?' ✓':''}</li>`).join('')}</ol><div class="ex">${esc(r.q.e)}</div></li>`).join('')}</ul>`:'<p class="lead">Không có câu nào sai. Rất tốt!</p>';
+    body.innerHTML=wrong.length?`<p class="lead">Ôn lại kiến thức của các câu dưới đây rồi chơi lại nhé.</p><ul class="qlist">${wrong.map(r=>`<li><div class="qq">${esc(r.q.q)}</div></li>`).join('')}</ul>`:'<p class="lead">Không có câu nào sai. Rất tốt!</p>';
   }
 }
 
