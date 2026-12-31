@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Biến dạng của lò xo 3D</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Bố cục: thanh 4 bước; sân khấu 3D bên trái, nhiệm vụ bên phải, xếp dọc trên điện thoại */
+:root{--bg:#eef3f6;--card:#fff;--fg:#17262f;--mute:#5a6d79;--line:#d3dee5;--acc:#0b6e99;--pink:#c2186b;--ok:#1d7a46;--bad:#b3362b}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:16px}
+h1{font-size:1.45rem;margin:0 0 2px}
+h2{font-size:1.08rem;margin:0 0 8px;color:var(--acc)}
+.sub{color:var(--mute);margin:0 0 12px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;padding:7px 12px}
+button.done,button.done.on{background:#c62828;border-color:#c62828;color:#fff}button.done.on{box-shadow:0 0 0 3px var(--fg)}
+li.did{color:#c62828;font-weight:700}
+#mass button.on,.tools button.on,#parts button.on,#move.on{box-shadow:none}
+button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+button.go{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid #f2a900;outline-offset:1px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.lab{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;align-items:start}
+@media(max-width:820px){.lab{grid-template-columns:minmax(0,1fr)}}
+#stage{position:relative;height:560px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(#f7fbfd,#d9e6ee)}
+#stage canvas{display:block;touch-action:none;cursor:grab}
+.tools{position:absolute;left:8px;top:8px;display:flex;gap:6px;flex-wrap:wrap}
+.tools button{font-size:.85rem;padding:4px 9px}
+.zbar{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.zbar button{font-size:.85rem;padding:5px 10px}#level{font-size:.85rem;min-width:44px;text-align:center;color:#17262f}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}
+input[type=text]{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);width:100%;max-width:130px}
+label.opt{display:block;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin:6px 0;cursor:pointer}
+.msg{min-height:1.6em;margin:6px 0;font-weight:600}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.92rem}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:center}
+th{background:#f8dbe6;color:#4a0e2b}
+#zoom{width:100%;max-width:560px;height:auto;border:1px solid var(--line);border-radius:8px;background:#ffe680;display:block}
+.sent{font-size:1.05rem;line-height:3.2}
+.slot{min-width:130px;line-height:1.4;border:2px dashed var(--acc);color:var(--mute);vertical-align:middle}
+.slot.filled{border-style:solid;color:var(--fg);font-weight:700}.slot.over{background:#ffe9a8;color:#17262f}
+.slot.right{border-color:var(--ok);color:var(--ok)}.slot.wrong{border-color:var(--bad);color:var(--bad)}
+.chip{touch-action:none;cursor:grab;font-weight:600}
+.ghost{position:fixed;z-index:20;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 6px 16px #0004}
+#summary{border:2px solid var(--ok);border-radius:10px;padding:12px;margin-top:10px}
+
+/* ---------- Giao diện thích ứng ---------- */
+main{max-width:1320px;padding:12px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
+button{min-height:44px;touch-action:manipulation;user-select:none}
+input[type=text]{min-height:44px;font-size:16px}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+nav button{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 4px;line-height:1.25}
+nav b{font-size:1.05rem}
+#mass{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
+#mass button{padding:6px 4px;font-size:.92rem}
+#zoom{width:auto;max-width:100%;max-height:min(300px,34vh)}
+.tools,.zbar{pointer-events:none}.tools>*,.zbar>*{pointer-events:auto}
+.tools button,.zbar button{min-height:40px;min-width:40px;background:#ffffffe6;color:#17262f}
+.tools button.on,.zbar button.on{background:var(--acc);color:#fff}
+.tools{right:8px;justify-content:space-between}
+.zbar{justify-content:center}
+#level{background:#ffffffd0;border-radius:6px;padding:2px 4px}
+.lab{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+#stage{position:sticky;top:8px;height:calc(100vh - 16px);height:calc(100dvh - 16px);min-height:320px;max-height:720px}
+#work>.go,#hang,#savePred,#check,#next{min-width:180px}
+#verdict button{flex:1 1 140px;max-width:260px}
+/* Điện thoại và máy tính bảng dựng đứng: mô hình ghim phía trên, điều khiển bên dưới */
+@media(max-width:860px) and (orientation:portrait),(max-width:599px){
+  .lab{display:block}
+  #stage{top:0;z-index:5;height:46vh;height:46dvh;min-height:250px;max-height:620px;margin-bottom:10px}
+}
+@media(max-width:599px){
+  body{font-size:15px}
+  main{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
+  h1{font-size:1.2rem}.sub{font-size:.85rem;margin-bottom:8px}
+  .card{padding:12px}
+  nav{gap:4px}nav button{flex-direction:column;gap:0;font-size:.8rem}
+  #mass{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #mass button{font-size:.84rem}
+  #zoom{max-height:24dvh;margin:auto}
+  #work .row label{flex:1 1 40%}#work .row input{max-width:100%}
+  #work>.row>.go,#work>.go,#hang,#check,#savePred{width:100%}
+  .zbar{gap:4px;left:4px;right:4px;bottom:4px}.zbar button{padding:2px 8px;font-size:.8rem}
+  .tools{left:4px;right:4px;top:4px}
+  table{font-size:.82rem}th,td{padding:5px 2px}
+  .q input{max-width:100%}
+}
+@media(max-width:359px){#mass{grid-template-columns:repeat(2,minmax(0,1fr))}#level{display:none}}
+/* Điện thoại xoay ngang */
+@media(max-height:500px) and (orientation:landscape){
+  h1{font-size:1.1rem;margin:0}.sub{display:none}
+  .lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #stage{top:4px;height:calc(100dvh - 8px);min-height:240px}
+  .tools button,.zbar button{min-height:34px;min-width:34px;padding:2px 7px}
+  #zoom{max-height:40dvh}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Đặc điểm biến dạng của lò xo</h1>
+<p class="sub">Khoa học tự nhiên 6 · Thí nghiệm mô phỏng theo Hình 42.2</p>
+<nav id="nav">
+<button data-s="2" class="on"><b>1</b><span>Dụng cụ</span></button><button data-s="1"><b>2</b><span>Dự đoán</span></button><button data-s="3"><b>3</b><span>Tiến hành</span></button><button data-s="5"><b>4</b><span>Kết luận</span></button>
+</nav>
+
+<section class="card" id="s1" hidden>
+<h2>Dự đoán</h2>
+<p>Làm việc theo nhóm. Tìm hiểu mối liên hệ giữa độ dãn Δl của lò xo và khối lượng m của vật treo.</p>
+<p><b>Câu hỏi:</b> Nếu tăng khối lượng <i>m</i> của vật treo lên 2, 3, 4 lần thì độ dãn <i>Δl</i> của lò xo thay đổi thế nào?</p>
+<label class="opt"><input type="radio" name="p" value="Δl không đổi"> Δl không đổi</label>
+<label class="opt"><input type="radio" name="p" value="Δl tăng 2, 3, 4 lần"> Δl tăng 2, 3, 4 lần</label>
+<label class="opt"><input type="radio" name="p" value="Δl tăng, nhưng không theo cùng số lần"> Δl tăng, nhưng không theo cùng số lần</label>
+<label class="opt"><input type="radio" name="p" value="Δl giảm"> Δl giảm</label>
+<div class="row"><button class="go" id="savePred">Lưu dự đoán</button></div>
+<div class="msg" id="predMsg" aria-live="polite"></div>
+</section>
+
+<div class="lab" id="lab">
+<div id="stage">
+<div class="tools"><button id="front">Toàn cảnh</button><button id="dim" class="on" aria-label="Hiện hoặc ẩn kí hiệu">l₀ · l · Δl</button></div>
+<div class="zbar"><button id="zin" aria-label="Phóng to">＋</button><span id="level">100%</span><button id="zout" aria-label="Thu nhỏ">－</button><button id="move" aria-label="Đổi giữa xoay và di chuyển khi kéo">⟳ Xoay</button><button id="tip">🔍 Đầu lò xo</button></div>
+</div>
+<div>
+<section class="card" id="s2">
+<h2>Dụng cụ và bố trí thí nghiệm</h2>
+<p>Quan sát mô hình: thí nghiệm được bố trí như Hình 42.2.</p>
+<p>Bấm vào tên từng dụng cụ để làm sáng nó trên mô hình. Kéo để xoay; lăn chuột, chụm hai ngón hoặc nháy đúp để phóng to chỗ muốn xem.</p>
+<div class="row" id="parts"></div>
+<p id="partInfo" class="msg"></p>
+<button class="go" data-go="1">Tiếp theo: Dự đoán</button>
+</section>
+
+<section class="card" id="s3">
+<h2 id="h3">Tiến hành thí nghiệm</h2>
+<ul id="todo"></ul>
+<div class="row"><button class="go" id="hang">Treo lò xo lên giá</button></div>
+<div id="work">
+<p id="task"></p>
+<b>Chọn số quả nặng treo vào lò xo</b> (mỗi quả 50 g)
+<div class="row" id="mass"></div>
+<b>Kính lúp phóng to đầu dưới lò xo</b><br>Thước 30 cm: GHĐ 300 mm, ĐCNN 1 mm. Đọc tại vạch đỏ.
+<canvas id="zoom" width="680" height="440" role="img" aria-label="Phóng to thước tại đầu dưới lò xo"></canvas>
+<div class="row">
+<label id="lblL">l (mm) <input type="text" id="inL" inputmode="numeric" autocomplete="off"></label>
+<label id="lblD">Δl (mm) <input type="text" id="inD" inputmode="numeric" autocomplete="off"></label>
+<button class="go" id="rec">Ghi vào bảng</button>
+</div>
+<div class="msg" id="msg" aria-live="polite"></div>
+<button class="go" id="next" hidden></button>
+</div>
+</section>
+</div>
+</div>
+
+<section class="card" id="s4" style="margin-top:12px" hidden>
+<h2>Bảng ghi kết quả</h2>
+<div class="scroll"><table><thead><tr><th>Lần đo</th><th>Số quả</th><th>m<br>(g)</th><th>l₀<br>(mm)</th><th>l<br>(mm)</th><th>Δl<br>(mm)</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="row"><button id="reset">Làm lại thí nghiệm</button></div>
+<div id="need" class="sub"></div>
+</section>
+
+<section class="card" id="s5" hidden>
+<h2>Kiểm tra dự đoán</h2>
+<p><b>a) Trả lời lại câu hỏi:</b> Dựa vào bảng ghi kết quả, nếu tăng khối lượng <i>m</i> của vật treo lên 2, 3, 4 lần thì độ dãn <i>Δl</i> của lò xo thay đổi thế nào?</p>
+<label class="opt"><input type="radio" name="a" value="Δl không đổi"> Δl không đổi</label>
+<label class="opt"><input type="radio" name="a" value="Δl tăng 2, 3, 4 lần"> Δl tăng 2, 3, 4 lần</label>
+<label class="opt"><input type="radio" name="a" value="Δl tăng, nhưng không theo cùng số lần"> Δl tăng, nhưng không theo cùng số lần</label>
+<label class="opt"><input type="radio" name="a" value="Δl giảm"> Δl giảm</label>
+<div class="msg" id="aMsg" aria-live="polite"></div>
+<p><b>b) Nhận định:</b> Dự đoán ban đầu của em là “<b id="myPred"></b>”. Dự đoán đó đúng hay sai?</p>
+<div class="row" id="verdict"><button data-v="1">Dự đoán đúng</button><button data-v="0">Dự đoán sai</button></div>
+<div class="msg" id="vMsg" aria-live="polite"></div>
+<h2 style="margin-top:16px">Kết luận về đặc điểm biến dạng của lò xo</h2>
+<div id="mDrag">
+<p class="sub">Kéo thẻ vào ô trống (hoặc chạm vào thẻ). Chạm vào ô đã điền để lấy thẻ ra.</p>
+<p class="sent"><button class="slot" aria-label="Ô trống 1"></button> của lò xo thẳng đứng <button class="slot" aria-label="Ô trống 2"></button> với <button class="slot" aria-label="Ô trống 3"></button> vật treo.</p>
+<div class="row" id="chips"></div>
+</div>
+<div class="row"><button class="go" id="check">Kiểm tra câu trả lời</button></div>
+<div class="msg" id="score" aria-live="polite"></div>
+<div id="summary" hidden></div>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const L0=102, PER=20, MAX=6;           // mm; mm cho mỗi quả 50 g
+let judged=false, seen1=false, concluded=false, hungUp=false, step=2, n=0, len=L0, vel=0, haveL0=false, pred="", rows={}, order=[], showDim=true;
+
+/* ---------- Điều hướng ---------- */
+function go(s){
+  step=s;
+  $$('#nav button').forEach(b=>b.classList.toggle('on',+b.dataset.s===s));
+  const exp=s===3; if(s!==2)seen1=true;
+  if(s===5)$('#myPred').textContent=pred;
+  $('#s1').hidden=s!==1; $('#lab').hidden=!(s===2||exp); $('#s2').hidden=s!==2; $('#s3').hidden=!exp;
+  $('#s4').hidden=!(exp||s===5); $('#s5').hidden=s!==5;
+  if(exp){$('#inL').value=$('#inD').value='';say('');}
+  ui(); if(s===2||exp)resize();
+  if($('#nav').getBoundingClientRect().top<0)$('#nav').scrollIntoView();
+}
+$$('#nav button').forEach(b=>b.onclick=()=>go(+b.dataset.s));
+$$('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
+$('#hang').onclick=()=>{hungUp=true;ui();};
+$('#next').onclick=()=>go(5);
+$('#savePred').onclick=()=>{
+  const c=$('input[name=p]:checked');
+  if(!c){$('#predMsg').textContent='Em hãy chọn một dự đoán.';return;}
+  pred=c.value; $$('input[name=p]').forEach(i=>i.disabled=true); $('#savePred').disabled=true;
+  $('#predMsg').textContent='Đã lưu dự đoán. Hãy làm thí nghiệm để kiểm tra.';
+  ui(); setTimeout(()=>go(3),700);
+};
+
+/* ---------- Khối lượng và ghi số liệu ---------- */
+for(let i=0;i<=MAX;i++){
+  const b=document.createElement('button'); b.textContent=i?`${i} quả (${i*50} g)`:'Chưa treo';
+  b.onclick=()=>{n=i;$('#inL').value='';$('#inD').value='';say('');ui();};
+  $('#mass').appendChild(b);
+}
+function say(t,ok){$('#msg').textContent=t;$('#msg').className='msg '+(ok?'ok':'bad');}
+const num=id=>{const v=$(id).value.trim().replace(',','.');return v===''?NaN:Number(v);};
+function ui(){
+  const keys=[...order].sort((a,b)=>a-b), done=order.length>0, ready=keys.length>=3;
+  $$('#mass button').forEach((b,i)=>{b.classList.toggle('on',i===n);b.disabled=!haveL0&&i>0;});
+  $('#hang').hidden=hungUp; $('#work').hidden=!hungUp;
+  const li=(ok,t)=>`<li class="${ok?'did':''}">${ok?'✓ ':''}${t}</li>`;
+  $('#todo').innerHTML=li(hungUp,'Treo lò xo thẳng đứng trên giá thí nghiệm')+li(haveL0,'Đo độ dài ban đầu l₀ của lò xo')+li(done,'Đo độ dài l của lò xo khi treo vật nặng')+li(done,'Xác định độ dãn Δl = l − l₀')+li(ready,`Lặp lại với ít nhất 3 số quả nặng khác nhau (đã đo ${Math.min(keys.length,3)}/3)`);
+  $('#lblD').hidden=n===0;
+  $('#lblL').firstChild.textContent=n===0?'l₀ (mm) ':'l (mm) ';
+  $('#next').hidden=!ready;
+  $('#next').textContent='Tiếp theo: Rút ra kết luận';
+  const lines=Math.max(3,Math.min(MAX,order.length+(order.length>=3?1:0)));
+  $('#tb').innerHTML=Array.from({length:lines},(_,i)=>{const k=order[i];
+    return `<tr><td>${i+1}</td><td>${k??''}</td><td>${k?k*50:''}</td><td>${haveL0?L0:''}</td><td>${k?rows[k].l:''}</td><td>${k?rows[k].d:''}</td></tr>`;}).join('');
+    $('#need').textContent=!ready?`Cần số liệu của ít nhất 3 khối lượng (đã đo ${keys.length}).`:'';
+  const open={2:true,1:true,3:!!pred,5:!!pred&&ready}, finished={2:seen1,1:!!pred,3:ready,5:concluded};
+  $$('#nav button').forEach(b=>{b.disabled=!open[b.dataset.s];b.classList.toggle('done',finished[b.dataset.s]);});
+}
+$('#rec').onclick=()=>{
+  if(Math.abs(len-(L0+n*PER))>.4||Math.abs(vel)>3) return say('Lò xo còn dao động, em chờ một chút.');
+  const l=num('#inL'), real=L0+n*PER;
+  if(isNaN(l)) return say('Em chưa nhập chiều dài.');
+  if(Math.abs(l-real)>1) return say('Số đọc chiều dài chưa đúng. Đọc lại tại vạch đỏ, mỗi vạch nhỏ là 1 mm.');
+  if(n===0){haveL0=true;$('#inL').value='';ui();return say(`Đã ghi l₀ = ${L0} mm. Bây giờ hãy treo quả nặng.`,true);}
+  const d=num('#inD');
+  if(isNaN(d)||Math.abs(d-(l-L0))>.01) return say('Δl chưa đúng. Tính Δl = l − l₀ với số l em vừa nhập.');
+  const i=order.indexOf(n); if(i<0)order.push(n);
+  rows[n]={l,d}; ui(); say(i<0?`Đã ghi vào bảng ở lần đo ${order.length}.`:`Đã cập nhật số liệu ở lần đo ${i+1}.`,true);
+};
+$('#reset').onclick=()=>{rows={};order=[];haveL0=hungUp=concluded=judged=false;n=0;
+  $$('#verdict button').forEach(x=>x.classList.remove('on'));$('#vMsg').textContent=$('#aMsg').textContent=$('#score').textContent='';$$('input[name=a]').forEach(i=>i.checked=false);$('#summary').hidden=true;
+  picked=['','',''];drawSlots();go(3);};
+/* ---------- Kính lúp ---------- */
+const z=$('#zoom').getContext('2d');
+function zoom(){
+  const W=680,H=440,px=34,mid=H/2,y=mm=>mid+(mm-len)*px;
+  z.fillStyle='#eaf2f6';z.fillRect(0,0,W,H);z.fillStyle='#ffe680';z.fillRect(320,0,360,H);
+  z.fillStyle=z.strokeStyle='#111';z.textBaseline='middle';z.font='bold 44px sans-serif';
+  for(let mm=Math.floor(len)-8;mm<=len+8;mm++){
+    const w=mm%10===0?170:mm%5===0?130:85;
+    z.lineWidth=mm%5===0?5:3;z.beginPath();z.moveTo(320,y(mm));z.lineTo(320+w,y(mm));z.stroke();
+    if(mm%5===0) z.fillText(mm,336+w,y(mm));
+  }
+  // vòng cuối và móc của lò xo; điểm thấp nhất của lò xo nằm đúng vạch đỏ
+  z.strokeStyle='#64727d';z.lineWidth=16;z.lineCap='round';z.beginPath();
+  for(let i=0;i<4;i++){const t=20+i*34;z.moveTo(75,t-30);z.lineTo(185,t-12);z.lineTo(75,t+4);}
+  z.moveTo(130,120);z.lineTo(130,mid-58);z.stroke();
+  z.beginPath();z.arc(130,mid-32,26,-Math.PI/2,Math.PI*1.45);z.stroke();z.lineCap='butt';
+  z.strokeStyle='#d0021b';z.lineWidth=4;z.beginPath();z.moveTo(60,mid+2);z.lineTo(W,mid+2);z.stroke();
+  z.fillStyle='#d0021b';z.font='bold 26px sans-serif';z.fillText('đầu dưới lò xo',30,mid+34);
+}
+
+/* ---------- Kết luận ---------- */
+const norm=s=>s.toLowerCase().normalize('NFC').replace(/[.!]/g,'').replace(/\s+/g,' ').trim();
+const KEY=['độ dãn','tỉ lệ','khối lượng'];
+let picked=['','',''], justDragged=false;
+const slots=$$('.slot');
+['khối lượng','chiều dài ban đầu','tỉ lệ','thể tích','độ dãn','không phụ thuộc'].forEach(w=>{
+  const c=document.createElement('button');c.className='chip';c.textContent=w;$('#chips').appendChild(c);
+  c.onclick=()=>{if(justDragged)return;const i=picked.indexOf('');if(i>=0)place(i,w);};
+  // kéo thả dùng được cả bằng chuột và ngón tay
+  c.onpointerdown=e=>{
+    let ghost=null;const x0=e.clientX,y0=e.clientY;justDragged=false;c.setPointerCapture(e.pointerId);
+    const slotAt=ev=>document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.slot');
+    c.onpointermove=ev=>{
+      if(!ghost){if(Math.hypot(ev.clientX-x0,ev.clientY-y0)<6)return;ghost=c.cloneNode(true);ghost.classList.add('ghost');document.body.appendChild(ghost);}
+      ghost.style.left=ev.clientX+'px';ghost.style.top=ev.clientY+'px';
+      const t=slotAt(ev);slots.forEach(x=>x.classList.toggle('over',x===t));
+    };
+    c.onpointerup=c.onpointercancel=ev=>{
+      c.onpointermove=c.onpointerup=c.onpointercancel=null;slots.forEach(x=>x.classList.remove('over'));
+      if(!ghost)return;ghost.remove();justDragged=true;setTimeout(()=>justDragged=false,0);
+      const t=ev.type==='pointerup'&&slotAt(ev);if(t)place(slots.indexOf(t),w);
+    };
+  };
+});
+function place(i,w){
+  if(w){const old=picked.indexOf(w);if(old>=0)picked[old]='';}
+  picked[i]=w;clearResult();drawSlots();
+}
+function drawSlots(){
+  slots.forEach((x,i)=>{const w=picked[i];x.textContent=w?(i?w:w[0].toUpperCase()+w.slice(1)):i+1;x.classList.toggle('filled',!!picked[i]);x.classList.remove('right','wrong');});
+  $$('.chip').forEach(c=>c.disabled=picked.includes(c.textContent));
+}
+slots.forEach((x,i)=>x.onclick=()=>{if(picked[i])place(i,'');});
+function clearResult(){$('#score').textContent='';$('#summary').hidden=true;if(concluded){concluded=false;ui();}}
+drawSlots();
+$('#check').onclick=()=>{
+  const again=$('input[name=a]:checked'), aOk=!!again&&again.value==='Δl tăng 2, 3, 4 lần';
+  slots.forEach((x,i)=>x.classList.add(picked[i]===KEY[i]?'right':'wrong'));
+  const ok=KEY.every((w,i)=>picked[i]===w);
+  concluded=ok&&judged&&aOk; ui();
+  $('#score').textContent=!ok?'✗ Câu trả lời chưa đúng. So sánh số lần tăng của m và của Δl trong bảng.'
+    :aOk&&judged?'✓ Đúng.':'✓ Câu trả lời đúng. Em còn phải hoàn thành đúng hai phần a) và b) của mục Kiểm tra dự đoán.';
+  $('#score').className='msg '+(ok?'ok':'bad');
+  const S=$('#summary'); S.hidden=!concluded;
+  S.innerHTML=`<b>Kết luận:</b> Độ dãn của lò xo thẳng đứng tỉ lệ với khối lượng vật treo.`;
+};
+$$('input[name=a]').forEach(i=>i.onchange=()=>{
+  const t=i.value==='Δl tăng 2, 3, 4 lần';
+  $('#aMsg').textContent=t?'✓ Đúng với số liệu đã đo.':'✗ Chưa đúng. Em xem lại cột m và cột Δl trong bảng.';
+  $('#aMsg').className='msg '+(t?'ok':'bad');
+  if(!t){concluded=false;$('#summary').hidden=true;ui();}
+});
+$$('#verdict button').forEach(b=>b.onclick=()=>{
+  const right=pred==='Δl tăng 2, 3, 4 lần', k0=Math.min(...order);
+  judged=(b.dataset.v==='1')===right;
+  $$('#verdict button').forEach(x=>x.classList.toggle('on',x===b));
+  const f=x=>String(Math.round(x*100)/100).replace('.',',');
+  const data=order.filter(k=>k!==k0).sort((a,b)=>a-b).map(k=>`m tăng ${f(k/k0)} lần (${k0*50} g → ${k*50} g) thì Δl tăng ${f(rows[k].d/rows[k0].d)} lần`).join('; ');
+  $('#vMsg').textContent=judged?`Chính xác. Dự đoán ${right?'đúng':'sai'}, vì ${data}.`:'Chưa đúng. Em hãy so sánh số lần tăng của m với số lần tăng của Δl trong bảng.';
+  $('#vMsg').className='msg '+(judged?'ok':'bad');
+  if(!judged){concluded=false;$('#summary').hidden=true;ui();}
+});
+
+/* ---------- Mô hình 3D ---------- */
+let R,scene,cam,resize=()=>{},frame3d=()=>{};
+function build3d(){
+  const T=THREE, box=$('#stage'), TOP=5.6, Y=mm=>TOP-mm/100;
+  R=new T.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));box.prepend(R.domElement);
+  scene=new T.Scene();cam=new T.PerspectiveCamera(36,1,.1,100);
+  scene.add(new T.HemisphereLight(0xffffff,0x667788,.85));const sun=new T.DirectionalLight(0xffffff,.65);sun.position.set(3,8,6);scene.add(sun);
+  const mat=(c,m=.5,r=.4)=>new T.MeshStandardMaterial({color:c,metalness:m,roughness:r});
+  const add=(g,m,x,y,zz,grp=scene)=>{const o=new T.Mesh(g,m);o.position.set(x,y,zz);grp.add(o);return o;};
+  const cyl=(r,h,m,x,y,zz,grp)=>add(new T.CylinderGeometry(r,r,h,24),m,x,y,zz,grp);
+  const groups={gia:new T.Group(),thuoc:new T.Group(),loxo:new T.Group(),qua:new T.Group(),do:new T.Group()};
+  Object.values(groups).forEach(g=>scene.add(g));
+  // giá đỡ
+  const steel=()=>mat(0x8d99a3,.75,.3), dark=()=>mat(0x2f3a42,.6,.45);
+  add(new T.BoxGeometry(3.6,.16,1.5),dark(),-.4,.08,0,groups.gia);
+  cyl(.08,6.2,steel(),-1.75,3.2,-.15,groups.gia);
+  const rod=cyl(.045,2.55,steel(),-.55,TOP+.05,-.15,groups.gia);rod.rotation.z=Math.PI/2;
+  const rod2=cyl(.04,2.9,steel(),-.3,TOP+.35,-.3,groups.gia);rod2.rotation.z=Math.PI/2;
+  [TOP+.05,TOP+.35].forEach(y=>add(new T.BoxGeometry(.24,.2,.3),dark(),-1.75,y,-.18,groups.gia));
+  [-.6,.35].forEach(x=>{const s=cyl(.02,.18,steel(),x,TOP+.04,-.05,groups.gia);s.rotation.x=Math.PI/2;});
+  // thước: vạch 0 ngang điểm treo lò xo
+  const c=document.createElement('canvas');c.width=440;c.height=3212;const g=c.getContext('2d');g.scale(2,2);
+  g.fillStyle='#ffd83d';g.fillRect(0,0,220,1606);g.fillStyle='#111';g.font='bold 34px sans-serif';g.textBaseline='middle';
+  const P=mm=>34+mm*5;
+  for(let mm=0;mm<=300;mm++){g.fillRect(0,P(mm)-1,mm%10===0?80:mm%5===0?56:36,mm%10===0?5:2);if(mm%10===0)g.fillText(mm,92,P(mm));}
+  g.font='bold 30px sans-serif';g.fillText('mm',170,P(5));
+  const tex=new T.CanvasTexture(c);tex.anisotropy=R.capabilities.getMaxAnisotropy();
+  const hR=1606/500, rTop=TOP+34/500;
+  add(new T.BoxGeometry(.44,hR,.05),mat(0xd9a800,.1,.7),1.14,rTop-hR/2,-.06,groups.thuoc);
+  add(new T.PlaneGeometry(.44,hR),new T.MeshBasicMaterial({map:tex}),1.14,rTop-hR/2,-.03,groups.thuoc);
+  const arm=cyl(.03,.4,steel(),.92,TOP+.35,-.2,groups.thuoc);arm.rotation.z=Math.PI/2;
+  // lò xo (chiều dài tính từ điểm treo đến đầu móc dưới)
+  class Helix extends T.Curve{constructor(h){super();this.h=h;}
+    getPoint(t,v=new T.Vector3()){const e=.09,a=t*Math.PI*2*18,rr=.12*Math.min(1,t/.04,(1-t)/.04);return v.set(rr*Math.cos(a),-e-t*(this.h-2*e),rr*Math.sin(a));}}
+  const springM=mat(0xd5dde5,.45,.3);
+  function spring(x){
+    const grp=new T.Group();grp.position.set(x,TOP,0);groups.loxo.add(grp);
+    const coil=add(new T.BufferGeometry(),springM,0,0,0,grp);
+    cyl(.016,.1,springM,0,-.05,0,grp);const end=cyl(.012,.05,springM,0,0,0,grp);
+    const ring=add(new T.TorusGeometry(.024,.008,10,28),springM,0,0,0,grp); // đáy vòng móc = đầu dưới lò xo
+    let last=-1;
+    return mm=>{if(Math.abs(mm-last)<.15)return;last=mm;const h=mm/100;coil.geometry.dispose();coil.geometry=new T.TubeGeometry(new Helix(h),460,.017,8);end.position.y=-h+.08;ring.position.y=-h+.032;};
+  }
+  const ref=spring(-.6), main=spring(.35);ref(L0);
+  // giá đỡ quả nặng và các quả nặng
+  const brass=mat(0x2f9fc4,.45,.35), W=.25;
+  function weight(x,y,grp){ // y: đỉnh móc
+    const w=new T.Group();w.position.set(x,y,0);grp.add(w);
+    add(new T.TorusGeometry(.04,.011,8,20),steel(),0,-.035,0,w);
+    cyl(.19,.16,brass,0,-.155,0,w);cyl(.012,.04,steel(),0,-.25,0,w);
+    return w;
+  }
+  const hung=[];for(let i=0;i<MAX;i++)hung.push(weight(.35,0,groups.qua));
+  // bộ quả nặng đặt trên đế, chỉ hiện ở bước Dụng cụ
+  const spare=new T.Group();groups.qua.add(spare);[-.9,-.4,.1,.6].forEach(x=>weight(x,.43,spare));
+  // vạch chỉ thị sang thước
+  const pointer=add(new T.BoxGeometry(.66,.018,.018),new T.MeshBasicMaterial({color:0xd0021b}),.69,0,0);
+  // kích thước l0, l, Δl
+  const pink=new T.MeshBasicMaterial({color:0xc2186b});
+  function label(text){
+    const cv=document.createElement('canvas');cv.width=192;cv.height=128;const k=cv.getContext('2d');
+    k.fillStyle='#fff';k.fillRect(0,0,192,128);k.strokeStyle='#a3105a';k.lineWidth=10;k.strokeRect(5,5,182,118);
+    k.fillStyle='#a3105a';k.textBaseline='alphabetic';
+    const sub=text.endsWith('₀'), main=sub?text.slice(0,-1):text, big='italic bold 100px "Times New Roman",serif', small='bold 60px "Times New Roman",serif';
+    k.font=big;const w=k.measureText(main).width;k.font=small;const w0=sub?k.measureText('0').width+4:0;
+    const x=96-(w+w0)/2;k.font=big;k.fillText(main,x,96);if(sub){k.font=small;k.fillText('0',x+w+4,108);}
+    const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(cv),depthTest:false}));s.scale.set(.6,.4,1);groups.do.add(s);return s;
+  }
+  function dimension(x,text){
+    const bar=add(new T.BoxGeometry(.024,1,.024),pink,x,0,0,groups.do);
+    const a=add(new T.ConeGeometry(.06,.11,12),pink,x,0,0,groups.do), b=add(new T.ConeGeometry(.06,.11,12),pink,x,0,0,groups.do);b.rotation.z=Math.PI;
+    const s=label(text);
+    return(y1,y2)=>{const h=y1-y2,v=h>.12;[bar,a,b,s].forEach(o=>o.visible=v);if(!v)return;bar.scale.y=h;bar.position.y=(y1+y2)/2;a.position.y=y1-.055;b.position.y=y2+.055;s.position.set(x-.33,(y1+y2)/2,0);};
+  }
+  const d0=dimension(-.95,'l₀'), dl=dimension(.14,'l'), dd=dimension(-1.12,'Δl');
+  const dash=()=>{const o=[];for(let x=-1.45;x<.35;x+=.14)o.push(add(new T.BoxGeometry(.08,.008,.008),pink,x,0,0,groups.do));return y=>o.forEach(m=>m.position.y=y);};
+  const line0=dash(), line1=dash();line0(Y(L0));
+  d0(TOP,Y(L0));
+  frame3d=()=>{
+    main(len);const y=Y(len);
+    hung.forEach((w,i)=>{w.visible=i<n;w.position.y=y+.02-i*W;});spare.visible=step===2;pointer.position.y=y;
+    dl(TOP,n?y:TOP);dd(Y(L0),n?y:Y(L0));line1(n?y:Y(L0));
+    const up=step!==3||hungUp;groups.loxo.visible=pointer.visible=up;
+    groups.do.visible=showDim&&up;
+    R.render(scene,cam);
+  };
+  // camera: phóng to vào điểm bất kì, di chuyển, xoay
+  let az=0,el=.06,dist=10.4,panMode=false;const home=new T.Vector3(-.3,3.2,0), target=home.clone();
+  const el0=R.domElement, ray=new T.Raycaster(), plane=new T.Plane(new T.Vector3(0,0,1),0);
+  const fit=()=>Math.max(1,.95/cam.aspect)*(box.clientHeight<450?1.14:1); // chừa chỗ cho nút
+  const place=()=>{const D=dist*fit();cam.position.set(target.x+D*Math.sin(az)*Math.cos(el),target.y+D*Math.sin(el),target.z+D*Math.cos(az)*Math.cos(el));cam.lookAt(target);cam.updateMatrixWorld();
+    const k=Math.min(1,dist/8);groups.do.children.forEach(o=>{if(o.isSprite)o.scale.set(.6*k,.4*k,1);});
+    $('#level').textContent=Math.round(1040/dist)+'%';};
+  resize=()=>{const w=box.clientWidth,h=box.clientHeight;if(!w)return;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();place();};
+  new ResizeObserver(()=>resize()).observe(box);
+  // factor < 1: phóng to; điểm (cx,cy) trên màn hình được giữ nguyên chỗ
+  function zoomAt(factor,cx,cy){
+    const r=el0.getBoundingClientRect(), nd=Math.max(.9,Math.min(14,dist*factor)), f=nd/dist;
+    if(cx!==undefined){
+      ray.setFromCamera({x:(cx-r.left)/r.width*2-1,y:1-(cy-r.top)/r.height*2},cam);
+      const pt=ray.ray.intersectPlane(plane,new T.Vector3());
+      if(pt)target.sub(pt).multiplyScalar(f).add(pt);
+    }
+    dist=nd;clamp();place();
+  }
+  function clamp(){target.x=Math.max(-2.3,Math.min(1.8,target.x));target.y=Math.max(0,Math.min(6.2,target.y));target.z=Math.max(-1,Math.min(1,target.z));}
+  function pan(dx,dy){
+    const k=2*dist*fit()*Math.tan(cam.fov*Math.PI/360)/el0.clientHeight;
+    target.addScaledVector(new T.Vector3().setFromMatrixColumn(cam.matrixWorld,0),-dx*k).addScaledVector(new T.Vector3().setFromMatrixColumn(cam.matrixWorld,1),dy*k);
+    clamp();place();
+  }
+  const pts=new Map();
+  el0.onpointerdown=e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});el0.setPointerCapture(e.pointerId);};
+  el0.onpointerup=el0.onpointercancel=e=>pts.delete(e.pointerId);
+  el0.onpointermove=e=>{
+    const old=pts.get(e.pointerId);if(!old)return;
+    const now={x:e.clientX,y:e.clientY};
+    if(pts.size===1){
+      const dx=now.x-old.x,dy=now.y-old.y;
+      if(panMode||e.shiftKey||(e.buttons&6))pan(dx,dy);
+      else{az=Math.max(-1.2,Math.min(1.2,az-dx*.008));el=Math.max(-.2,Math.min(.8,el+dy*.006));place();}
+      pts.set(e.pointerId,now);
+    }else if(pts.size===2){ // chụm / mở hai ngón
+      const other=[...pts].find(q=>q[0]!==e.pointerId)[1];
+      const d0=Math.hypot(old.x-other.x,old.y-other.y),d1=Math.hypot(now.x-other.x,now.y-other.y);
+      pts.set(e.pointerId,now);
+      pan((now.x-old.x)/2,(now.y-old.y)/2);
+      if(d0>0&&d1>0)zoomAt(d0/d1,(now.x+other.x)/2,(now.y+other.y)/2);
+    }
+  };
+  el0.oncontextmenu=e=>e.preventDefault();
+  el0.onwheel=e=>{e.preventDefault();zoomAt(Math.exp(e.deltaY*.0015),e.clientX,e.clientY);};
+  el0.ondblclick=e=>zoomAt(.5,e.clientX,e.clientY);
+  $('#zin').onclick=()=>zoomAt(.7);$('#zout').onclick=()=>zoomAt(1/.7);
+  $('#move').onclick=()=>{panMode=!panMode;$('#move').textContent=panMode?'✥ Di chuyển':'⟳ Xoay';$('#move').classList.toggle('on',panMode);};
+  $('#front').onclick=()=>{az=0;el=.06;dist=10.4;target.copy(home);place();};
+  // phóng nhanh đến đầu dưới lò xo
+  $('#tip').onclick=()=>{az=0;el=0;dist=1.6;target.set(.85,Y(L0+n*PER),0);place();};
+  // dụng cụ
+  const PARTS=[['gia','Giá đỡ thí nghiệm','Giữ lò xo và thước cố định, thẳng đứng.'],['thuoc','Thước thẳng','GHĐ 30 cm (300 mm), ĐCNN 1 mm, đặt thẳng đứng, vạch 0 ngang đầu trên lò xo.'],['loxo','Lò xo xoắn','Hai lò xo giống nhau: một để đối chiếu chiều dài l₀, một để treo vật.'],['qua','Các quả nặng có móc','Các quả nặng giống nhau, mỗi quả 50 g, móc được vào lò xo và móc nối tiếp nhau.']];
+  PARTS.forEach(([k,name,info])=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>{
+    $$('#parts button').forEach(x=>x.classList.toggle('on',x===b));$('#partInfo').textContent=info;
+    for(const key in groups)groups[key].traverse(o=>{if(o.material&&o.material.emissive)o.material.emissive.setHex(0);});
+    groups[k].traverse(o=>{if(o.material&&o.material.emissive)o.material.emissive.setHex(0x8a4b00);});
+  };$('#parts').appendChild(b);});
+}
+try{build3d();}catch(e){$('#stage').insertAdjacentHTML('beforeend','<p style="padding:60px 16px">Không tải được mô hình 3D. Hãy kiểm tra kết nối mạng và mở bằng Chrome hoặc Edge. Em vẫn đọc được số đo bằng kính lúp.</p>');}
+$('#dim').onclick=e=>{showDim=!showDim;e.target.classList.toggle('on',showDim);};
+
+/* ---------- Dao động tắt dần ---------- */
+let last=performance.now();
+function tick(t){
+  const dt=Math.min(.03,(t-last)/1000);last=t;
+  const goal=L0+n*PER;
+  vel+=(100*(goal-len)-3.2*vel)*dt;len+=vel*dt;
+  if(Math.abs(goal-len)<.15&&Math.abs(vel)<1.5){len=goal;vel=0;}
+  if(step===2||step===3){frame3d();if(step>2)zoom();}
+  requestAnimationFrame(tick);
+}
+go(2);requestAnimationFrame(tick);
+</script>
+</body>
+</html>
