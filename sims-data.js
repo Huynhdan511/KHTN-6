@@ -69,6 +69,7 @@ window.KHTN = {
       {
          id: "TN bien dang cua lo xo",
          chuong: "c8",
+         bai: "b42",
          ten: "Thí nghiệm Biến dạng của lò xo",
          type: "thi-nghiem",
          file: "sims/c8-luc-trong-doi-song/b42-bien-dang-cua-lo-xo/TN_Biendangloxo_3D.html",
