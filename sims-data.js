@@ -67,6 +67,14 @@ window.KHTN = {
          mota: "Trò chơi tương tác ôn tập kiến thức trọng tâm học kì 1."
        },
       {
+         id: "TN bien dang cua lo xo",
+         chuong: "c8",
+         ten: "Thí nghiệm Biến dạng của lò xo",
+         type: "thi-nghiem",
+         file: "sims/c8-luc-trong-doi-song/b42-bien-dang-cua-lo-xo/TN_Biendangloxo_3D.html",
+         mota: "Thí nghiệm H42.2/Tr 152 Đặc điểm biến dạng của lò xo ."
+       },
+      {
          id: "Mario-KHTN6",
          chuong: "ontap",
          ten: "Mario KHTN 6",
